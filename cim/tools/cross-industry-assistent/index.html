@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-Industry-Assistent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f22; --muted:#6b6f76; --line:#e2e0da;
+    --accent:#1f5f8b; --accent-soft:#e6eff6; --go:#2e7d4f; --hold:#b7791f; --kill:#b23b3b; --recycle:#6b4fa0;
+    --ph-a:#1f5f8b; --ph-b:#1e7f7a; --ph-c:#b5701a; --ph-d:#6b4fa0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16181b; --card:#1f2226; --ink:#ececec; --muted:#9aa0a8; --line:#33373d; --accent:#6aa9d6; --accent-soft:#1f3242; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  header h1{font-size:24px;margin:0 0 4px;font-weight:600}
+  header p{margin:0;color:var(--muted)}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 16px}
+  .steps button{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:6px 12px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+  .steps button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .steps button.done{color:var(--ink)}
+  .steps .ph{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+  .card h2{font-size:18px;margin:0 0 4px;font-weight:600}
+  .card h3{font-size:15px;margin:18px 0 4px;font-weight:600}
+  .card .hint{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  label{display:block;font-weight:500;font-size:13.5px;margin:12px 0 4px}
+  label .small{font-weight:400}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+  select option{color:#000}
+  textarea{min-height:70px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+  @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:500;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+  td input,td select,td textarea{padding:6px 8px}
+  td textarea{min-height:38px}
+  .scroll{overflow-x:auto}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg label{margin:0;padding:5px 10px;font-weight:400;cursor:pointer;font-size:13px;border-right:1px solid var(--line)}
+  .seg label:last-child{border-right:0}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:600}
+  .seg label:has(input:checked){background:var(--accent-soft)}
+  .stageinfo{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:14px;margin-top:12px}
+  .stageinfo ul{margin:6px 0 0;padding-left:18px}
+  .hints{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .hints div{font-size:13.5px;padding:8px 12px;border-radius:8px;border-left:3px solid var(--muted);background:var(--bg)}
+  .hints .warn{border-left-color:var(--hold)}
+  .hints .ok{border-left-color:var(--go)}
+  .hints .info{border-left-color:var(--accent)}
+  .verdict{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);margin:8px 0 6px}
+  .verdict .big{font-size:22px;font-weight:600}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;font:inherit;font-weight:500;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn:disabled{opacity:.4;cursor:default}
+  pre{white-space:pre-wrap;font:13px/1.5 "IBM Plex Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:520px;overflow:auto}
+  pre.prompt{max-height:none;margin:6px 0 4px}
+  .row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .toast{color:var(--go);font-size:13.5px;align-self:center}
+  .small{font-size:12.5px;color:var(--muted)}
+  .addrow{margin-top:8px;font-size:13px;padding:5px 10px}
+  .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+  @media(max-width:640px){.checks{grid-template-columns:1fr}}
+  .check{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .check label{margin:0;display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+  .check input[type=checkbox]{width:auto;margin-top:4px}
+  .check .small{display:block;margin-top:2px}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .links a{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--accent);text-decoration:none}
+  .links a span{display:block;color:var(--muted);font-size:11.5px}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:auto}
+  .sheet svg{display:block;width:100%;min-width:820px;height:auto}
+  svg.chart{width:100%;max-width:680px;height:auto;display:block;font-family:Arial,Helvetica,sans-serif}
+  td.sc select{min-width:58px}
+  .scorecell{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+  details summary{cursor:pointer;color:var(--accent);font-size:14px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cross-Industry-Assistent</h1>
+    <p>Nach Enkel & Gassmann (CIM Modul 2, Einheit 6): Problem abstrahieren, analoge Branchen finden, Transfer bewerten, anpassen und pilotieren – mit Cross-Industry Innovation Canvas als Ergebnis.</p>
+    <div class="row-actions" style="margin-top:14px">
+      <label class="btn ghost" style="margin:0;font-weight:500">Projekt laden (.md / .json)<input type="file" id="loadfile" accept=".md,.json,text/markdown,application/json" style="display:none"></label>
+      <button class="btn ghost" id="savejson">Projekt speichern (.json)</button>
+      <button class="btn ghost" id="example">Beispiel laden</button>
+      <span class="toast" id="gtoast"></span>
+    </div>
+  </header>
+
+  <div class="steps" id="steps"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+/* ===================== Inhalte (Kurs: Modul 2, Einheit 6) ===================== */
+const PHASES=[
+  {k:"A",t:"Abstraktion",c:"#1f5f8b",v:"--ph-a"},
+  {k:"B",t:"Analogie",c:"#1e7f7a",v:"--ph-b"},
+  {k:"C",t:"Anpassung",c:"#b5701a",v:"--ph-c"},
+  {k:"D",t:"Umsetzung",c:"#6b4fa0",v:"--ph-d"}
+];
+// Schritt -> Phase (für die Farbpunkte)
+const STEPS=[["Projekt",0],["Abstrahieren",0],["Suchen",1],["Branchen & Distanz",1],["Transfer-Fit-Check",2],["Anpassen",2],["Pilot & Plan",3],["Ergebnis",-1]];
+const STRATS=[
+  ["funktion","Funktionssuche","Wer muss dieselbe Funktion erfüllen – egal mit welchem Produkt?"],
+  ["extrem","Extremnutzer","Wer erlebt das Problem in extremer Form und hat es deshalb schon gelöst?"],
+  ["patent","Patente","Funktionale Suchbegriffe und Patentklassen statt Produktnamen."],
+  ["messe","Fremde Messen","Messen anderer Branchen besuchen, die ähnliche Funktionen zeigen."],
+  ["experte","Experten","Fachleute aus anderen Branchen oder Hochschulen befragen."],
+  ["startup","Start-ups","Start-up-Datenbanken, Acceleratoren, Venture Clienting."],
+  ["ki","KI-Recherche","Analogien vorschlagen lassen – bewerten und entscheiden bleibt beim Menschen."]
+];
+const CRIT=[
+  ["struk","Strukturelle Ähnlichkeit",30,"Ist die Lösungsstruktur ähnlich – nicht nur die Oberfläche? 5 = sehr ähnlich"],
+  ["neu","Neuheit",20,"Wie neu ist die Lösung in unserer Branche? 5 = völlig neu"],
+  ["dist","Distanz handhabbar",15,"Können wir das Wissen verstehen und aufnehmen? 5 = gut handhabbar"],
+  ["anp","Anpassungsaufwand",15,"5 = geringer Aufwand, 1 = sehr hoher Aufwand"],
+  ["ip","IP / Regulierung",10,"5 = unkritisch, 1 = große Hürden"],
+  ["biz","Business Fit",10,"Passt es zu Strategie, Kunden, Geschäftsmodell? 5 = sehr gut"]
+];
+const DIMS=[
+  ["kunde","Kundenbedürfnisse","Was erwarten unsere Kunden anders als die Kunden der Quellbranche?"],
+  ["technik","Technik","Welche Komponenten, Schnittstellen, Umgebungsbedingungen sind bei uns anders?"],
+  ["kosten","Kosten","Welche Kosten entstehen bei uns, die es in der Quellbranche nicht gibt (Stückzahl, Zertifizierung …)?"],
+  ["gm","Geschäftsmodell","Wie verdienen wir damit Geld – passt das Erlösmodell der Quellbranche?"]
+];
+const RISKS=[
+  ["ober","Oberflächliche Analogie","Ähnlich sieht es aus – aber ist die Funktion wirklich gleich?"],
+  ["distanz","Distanz falsch eingeschätzt","Verstehen wir die Quellbranche wirklich?"],
+  ["nih","Interner Widerstand / Not-Invented-Here","Wer könnte die Idee intern abwerten?"],
+  ["ipreg","IP- und Regulierungsunterschiede","Schutzrechte Dritter, Normen, Zulassung"],
+  ["kosten","Zu hohe Anpassungskosten","Frisst der Anpassungsaufwand den Nutzen?"],
+  ["theatre","„Innovation Theatre“","Gibt es Budget, Verantwortliche und Termin – oder nur Workshop?"]
+];
+const ROLES=["Experte Quellbranche","Hochschule / Institut","Unternehmen Quellbranche","Start-up","Pilotkunde","Intern","Sonstige"];
+const CANVAS=[
+  [1,"Ausgangsproblem",0],[2,"Abstrakte Problemformulierung",0],[3,"Relevante Funktion",0],
+  [4,"Analoge Branchen",1],[5,"Konkrete Lösungsbeispiele",1],[6,"Kognitive Distanz",1],
+  [7,"Übertragbare Elemente",2],[8,"Notwendige Anpassungen",2],[9,"Potenzielle Partner",2],
+  [10,"IP-/Regulierungsfragen",3],[11,"Pilotidee",3],[12,"Erfolgsmetrik",3]
+];
+const SOURCES="Enkel & Gassmann 2010; Kalogerakis et al. 2010; Mezger & Enkel 2013";
+
+/* ===================== Zustand ===================== */
+const KEY="cross-industry-tool-v1";
+const blankBranch=()=>({name:"",loesung:"",dist:"",quelle:""});
+const blankIdea=()=>({t:"",b:"",s:{struk:"",neu:"",dist:"",anp:"",ip:"",biz:""}});
+const defaultPlan=()=>[
+  {w:"Woche 1",a:"",who:"",ph:"z. B. 2–3 Gespräche mit Experten der Quellbranche führen"},
+  {w:"Woche 2",a:"",who:"",ph:"z. B. Lösung im Detail analysieren, Übertragungskonzept skizzieren"},
+  {w:"Woche 3",a:"",who:"",ph:"z. B. Mini-Test / Prototyp mit wenigen Nutzern"},
+  {w:"Woche 4",a:"",who:"",ph:"z. B. Ergebnis gegen Metrik messen, Stop / Pivot / Scale entscheiden"}
+];
+function fresh(){
+  return {step:0,
+    p:{name:"",team:"",date:new Date().toISOString().slice(0,10),branche:"",typ:"kmu",problem:""},
+    a:{funktion:"",beduerfnis:"",konflikte:"",abstrakt:""},
+    s:{strat:{},notes:{},terms:""},
+    br:[blankBranch(),blankBranch(),blankBranch()],
+    w:Object.fromEntries(CRIT.map(c=>[c[0],c[2]])),
+    ideas:[blankIdea()], top:"auto",
+    ad:{uebernommen:"",dims:{},ip:"",reg:"",risks:{}},
+    pi:{idee:"",partner:[{name:"",rolle:"",beitrag:""}],metrik:"",ziel:"",stop:"",scale:"",plan:defaultPlan(),review:""}
+  };
+}
+function normalize(o){
+  const f=fresh(), r=Object.assign(f,o||{});
+  r.p=Object.assign(fresh().p,r.p||{}); r.a=Object.assign(fresh().a,r.a||{});
+  r.s=Object.assign(fresh().s,r.s||{}); r.s.strat=r.s.strat||{}; r.s.notes=r.s.notes||{};
+  r.br=Array.isArray(r.br)&&r.br.length?r.br.map(b=>Object.assign(blankBranch(),b)):fresh().br;
+  r.w=Object.assign(fresh().w,r.w||{});
+  r.ideas=Array.isArray(r.ideas)&&r.ideas.length?r.ideas.map(i=>{const x=Object.assign(blankIdea(),i);x.s=Object.assign(blankIdea().s,i.s||{});return x;}):[blankIdea()];
+  r.ad=Object.assign(fresh().ad,r.ad||{}); r.ad.dims=r.ad.dims||{}; r.ad.risks=r.ad.risks||{};
+  r.pi=Object.assign(fresh().pi,r.pi||{});
+  if(!Array.isArray(r.pi.partner)||!r.pi.partner.length) r.pi.partner=[{name:"",rolle:"",beitrag:""}];
+  if(!Array.isArray(r.pi.plan)||!r.pi.plan.length) r.pi.plan=defaultPlan();
+  r.top=r.top===undefined?"auto":String(r.top);
+  r.step=Math.min(Math.max(+r.step||0,0),STEPS.length-1);
+  return r;
+}
+let S;
+try{ S=normalize(JSON.parse(localStorage.getItem(KEY))); }catch(e){ S=fresh(); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+
+/* ===================== Helfer ===================== */
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mdc=s=>String(s??"").replace(/\|/g,"\\|").replace(/\n+/g,"<br>");
+const has=s=>String(s??"").trim().length>0;
+function getPath(p){ return p.split(".").reduce((o,k)=>o==null?undefined:o[k],S); }
+function setPath(p,v){ const ks=p.split("."); let o=S; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null) o[ks[i]]={}; o=o[ks[i]]; } o[ks.at(-1)]=v; }
+const inp=(p,ph="",type="text",extra="")=>`<input type="${type}" data-k="${p}" value="${esc(getPath(p))}" placeholder="${esc(ph)}" ${extra}>`;
+const ta=(p,ph="",extra="")=>`<textarea data-k="${p}" placeholder="${esc(ph)}" ${extra}>${esc(getPath(p))}</textarea>`;
+function seg(p,opts){ const v=getPath(p); return `<span class="seg">${opts.map(o=>`<label><input type="radio" name="${p}" data-k="${p}" value="${o[0]}" ${v===o[0]?"checked":""}><span>${o[1]}</span></label>`).join("")}</span>`; }
+function sel(p,opts,empty="–"){ const v=String(getPath(p)??""); return `<select data-k="${p}">${empty!==null?`<option value="">${empty}</option>`:""}${opts.map(o=>{const [val,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${v===String(val)?"selected":""}>${esc(t)}</option>`;}).join("")}</select>`; }
+const DIST_LBL={niedrig:"niedrig",mittel:"mittel",hoch:"hoch"};
+const branchesFilled=()=>S.br.filter(b=>has(b.name));
+const typLabel=()=>S.p.typ==="gross"?"Großunternehmen":"KMU";
+
+/* ---------- Transfer-Fit-Score ---------- */
+function ideaScore(i){
+  let sw=0,sum=0,n=0;
+  CRIT.forEach(([k])=>{const w=+S.w[k]||0, s=i.s[k]; if(s!==""&&s!=null){sw+=w;sum+=w*(+s);n++;}});
+  if(!n||!sw) return {pct:null,complete:false};
+  return {pct:Math.round(sum/(sw*5)*100),complete:n===CRIT.length};
+}
+function ranking(){
+  return S.ideas.map((x,i)=>({i,x,...ideaScore(x)})).filter(r=>has(r.x.t)&&r.pct!==null).sort((a,b)=>b.pct-a.pct);
+}
+function topIdx(){
+  if(S.top!=="auto"&&S.ideas[+S.top]&&has(S.ideas[+S.top].t)) return +S.top;
+  const r=ranking(); return r.length?r[0].i:-1;
+}
+const topIdea=()=>{const i=topIdx(); return i<0?null:S.ideas[i];};
+const branchOf=idea=>idea?S.br.find(b=>has(b.name)&&b.name===idea.b):null;
+
+/* ===================== Hinweise je Schritt ===================== */
+const PRODUCT_WORDS=["kasse","gerät","geraet","maschine","app","software","sensor","anlage","automat","produkt","plattform","tool","website","roboter","fahrzeug"];
+function words(t){ return (String(t).toLowerCase().match(/[a-zäöüß]{5,}/g)||[]); }
+function hints(step){
+  const H=[], w=t=>H.push({l:"warn",t}), info=t=>H.push({l:"info",t}), ok=t=>H.push({l:"ok",t});
+  if(step===0){
+    if(!has(S.p.problem)) w("Ausgangsproblem fehlt – beschreibe konkret, was heute nicht funktioniert.");
+    else if(S.p.problem.trim().length<40) w("Ausgangsproblem sehr knapp – wer ist betroffen, wie oft, wie stark?");
+    if(!has(S.p.branche)) info("Eigene Branche angeben – sie wird für das Prompt-Kit und die Distanzbewertung gebraucht.");
+  }
+  if(step===1){
+    const a=S.a.abstrakt;
+    if(!has(a)) w("Abstrakte Problemformulierung fehlt – das ist der Schlüssel für die Suche in fremden Branchen.");
+    else{
+      if(a.trim().length<40) w("Formulierung sehr knapp – Funktion, Zielgruppe und Anforderungen (schnell, sicher, günstig …) aufnehmen.");
+      const pw=PRODUCT_WORDS.filter(x=>a.toLowerCase().includes(x));
+      if(pw.length) w(`Enthält Produktbegriffe (${pw.join(", ")}) – noch zu konkret? Beschreibe die Funktion, nicht das Objekt.`);
+      const pwords=new Set(words(S.p.problem)); const shared=[...new Set(words(a).filter(x=>pwords.has(x)&&!["werden","sollen","können","ihren","einer","einen","durch"].includes(x)))];
+      if(shared.length>=3) info(`Übernimmt viele Begriffe aus dem Ausgangsproblem (${shared.slice(0,4).join(", ")}) – prüfen, ob es abstrakt genug ist.`);
+      if(!pw.length&&a.trim().length>=40) ok("Formulierung wirkt funktional – gut für die Suche.");
+    }
+    if(!has(S.a.funktion)) w("Relevante Funktion fehlt (Feld 3 im Canvas). Tipp: Verb + Objekt, z. B. „Durchsatz erhöhen“.");
+    if(has(S.a.funktion)&&S.a.funktion.trim().split(/\s+/).length>8) info("Die Funktion darf kurz sein: Verb + Objekt reicht.");
+  }
+  if(step===2){
+    const n=STRATS.filter(s=>S.s.strat[s[0]]).length;
+    if(n<2) w("Kurs-Empfehlung: pro Suchfeld mindestens zwei Suchstrategien kombinieren.");
+    else ok(`${n} Suchstrategien gewählt.`);
+    if(S.s.strat.ki&&n===1) w("Nur KI-Recherche: KI erweitert die Suche, ersetzt aber nicht Experten, Patente oder Messen.");
+  }
+  if(step===3){
+    const f=branchesFilled(), d=f.map(b=>b.dist).filter(Boolean);
+    if(f.length<3) w(`${f.length} Branche${f.length===1?"":"n"} – Kurs-Empfehlung: 3–5 analoge Branchen.`);
+    if(f.length>5) info(`${f.length} Branchen – mehr Quellen bringen ab einem Punkt mehr Such- und Integrationskosten als Nutzen (umgekehrtes U).`);
+    if(f.some(b=>!b.dist)) w("Nicht jede Branche hat eine Distanzbewertung.");
+    if(f.some(b=>!has(b.loesung))) w("Zu jeder Branche ein konkretes Lösungsbeispiel angeben – sonst bleibt die Analogie abstrakt.");
+    if(d.length>=2&&d.every(x=>x==="niedrig")) w("Alle Branchen nah: gut verständlich, aber wenig Neuheit. Mindestens eine mittlere Distanz ergänzen.");
+    if(d.length>=2&&d.every(x=>x==="hoch")) w("Alle Branchen weit entfernt: viel Neuheit, aber schwer aufnehmbar. Mindestens eine mittlere Distanz ergänzen.");
+    if(d.length&&!d.includes("mittel")&&!(d.every(x=>x==="niedrig")||d.every(x=>x==="hoch"))) info("Keine Branche mit mittlerer Distanz – dort liegt meist der Sweet Spot.");
+    if(d.includes("mittel")) ok("Mindestens eine Branche im Sweet Spot (mittlere Distanz).");
+    if(has(S.p.branche)&&f.some(b=>b.name.trim().toLowerCase()===S.p.branche.trim().toLowerCase())) w("Eine Quellbranche ist die eigene Branche – das ist Benchmarking, keine Cross-Industry-Suche.");
+  }
+  if(step===4){
+    const sw=CRIT.reduce((a,c)=>a+(+S.w[c[0]]||0),0);
+    if(sw!==100) info(`Summe der Gewichte: ${sw} % – wird automatisch normiert.`);
+    const named=S.ideas.filter(i=>has(i.t));
+    if(!named.length) w("Noch keine Transfer-Idee eingetragen.");
+    named.forEach(i=>{
+      const sc=ideaScore(i);
+      if(!sc.complete) w(`„${i.t}“: noch nicht alle Kriterien bewertet.`);
+      if(!i.b) info(`„${i.t}“: keine Quellbranche zugeordnet.`);
+      if(+i.s.struk&&+i.s.struk<=2&&+i.s.neu>=4) w(`„${i.t}“: hohe Neuheit, aber geringe strukturelle Ähnlichkeit – Oberflächenanalogie?`);
+      const b=branchOf(i); if(b&&b.dist==="hoch"&&+i.s.dist>=4) info(`„${i.t}“: Branche mit hoher Distanz, aber „Distanz handhabbar“ = ${i.s.dist}. Realistisch?`);
+    });
+    const t=topIdea(); if(t){const sc=ideaScore(t).pct; if(sc!==null&&sc<50) w(`Beste Idee liegt bei ${sc} % – eher weitersuchen als pilotieren.`);}
+  }
+  if(step===5){
+    if(!topIdea()) w("Keine Idee ausgewählt – zuerst im Transfer-Fit-Check bewerten.");
+    if(!has(S.ad.uebernommen)) w("Übertragbare Elemente fehlen (Feld 7). Was genau wird übernommen: Prinzip, Prozess, Technologie oder Geschäftsmodell?");
+    const nd=DIMS.filter(d=>has(S.ad.dims[d[0]])).length;
+    if(nd<2) w("Transfer ist keine Kopie: mindestens zwei Anpassungsdimensionen ausfüllen.");
+    if(!has(S.ad.ip)&&!has(S.ad.reg)) w("IP- und Regulierungsfragen offen (Feld 10).");
+    const crit=RISKS.filter(r=>S.ad.risks[r[0]]?.v==="kritisch");
+    const open=RISKS.filter(r=>!S.ad.risks[r[0]]?.v);
+    crit.forEach(r=>{ if(!has(S.ad.risks[r[0]]?.m)) w(`Risiko „${r[1]}“ kritisch, aber ohne Gegenmaßnahme.`); });
+    if(open.length) info(`${open.length} Risiko${open.length===1?"":"en"} noch nicht eingeschätzt.`);
+  }
+  if(step===6){
+    if(!has(S.pi.idee)) w("Pilotidee fehlt (Feld 11) – klein, schnell, mit echten Nutzern.");
+    if(!S.pi.partner.some(p=>has(p.name))) w(S.p.typ==="kmu"?"Keine Partner – für KMU sind Hochschulen und Experten der Quellbranche der schnellste Weg.":"Keine Partner eingetragen (Feld 9).");
+    if(!has(S.pi.metrik)) w("Erfolgsmetrik fehlt (Feld 12) – woran sieht man nach dem Pilot, ob es funktioniert?");
+    else if(!has(S.pi.ziel)) info("Metrik ohne Zielwert – Zielwert vorab festlegen, sonst wird nachträglich schöngerechnet.");
+    if(!has(S.pi.stop)&&!has(S.pi.scale)) w("Vorab festlegen: Wann Stop, wann Scale? (Kurs: wer entscheidet wann über Stop, Pivot, Scale)");
+    if(!S.pi.plan.some(r=>has(r.a))) w("30-Tage-Plan ist leer.");
+  }
+  return H;
+}
+const hintsHtml=step=>{const h=hints(step);return h.length?`<div class="hints">${h.map(x=>`<div class="${x.l}">${esc(x.t)}</div>`).join("")}</div>`:"";};
+
+/* ===================== Prompt-Kit & Recherche-Navigator ===================== */
+function prompts(){
+  const a=S.a, p=S.p;
+  const abs=has(a.abstrakt)?a.abstrakt.trim():"[abstrakte Problemformulierung aus Schritt 2]";
+  const fn=has(a.funktion)?a.funktion.trim():"[relevante Funktion]";
+  const br=has(p.branche)?p.branche.trim():"[eigene Branche]";
+  const kf=has(a.konflikte)?`\nZielkonflikte: ${a.konflikte.trim()}`:"";
+  const t=topIdea(), tb=branchOf(t);
+  return [
+    ["Analoge Branchen finden",
+`Ich arbeite in der Branche „${br}“ und suche Lösungen aus anderen Branchen (Cross-Industry Innovation).
+Abstraktes Problem: ${abs}
+Relevante Funktion: ${fn}${kf}
+
+Nenne 8 Branchen, die diese Funktion bereits gut lösen – je 2–3 mit niedriger, mittlerer und hoher kognitiver Distanz zu meiner Branche.
+Gib je Branche an: konkretes Lösungsbeispiel (Unternehmen/Produkt), warum die Lösungsstruktur ähnlich ist (nicht nur die Oberfläche), und eine überprüfbare Quelle.
+Markiere, wo du unsicher bist.`],
+    ["Extremnutzer & Suchbegriffe",
+`Funktion: ${fn}
+Problem: ${abs}
+
+1. Welche Nutzergruppen oder Branchen erleben dieses Problem in extremer Form (extreme Last, Sicherheit, Zeitdruck, Umgebung)?
+2. Erzeuge funktionale Suchbegriffe auf Deutsch und Englisch (ohne Produktnamen) für Google Scholar, Lens.org und Espacenet.
+3. Nenne passende CPC-Patentklassen mit kurzer Erklärung.`],
+    ["Analogie kritisch prüfen",
+`Rolle: kritischer Gutachter für Cross-Industry Innovation.
+Quelle: ${tb?tb.name:"[Quellbranche]"} – ${tb&&has(tb.loesung)?tb.loesung.trim():"[Lösungsbeispiel]"}
+Ziel: ${br} – ${abs}
+Idee: ${t?t.t:"[Transfer-Idee]"}
+
+Prüfe: Ist die Ähnlichkeit strukturell oder nur oberflächlich? Welche Annahmen gelten in der Quellbranche, aber nicht bei uns?
+Bewerte nach Transfer-Fit-Check (je 1–5 mit Begründung): strukturelle Ähnlichkeit, Neuheit, Distanz handhabbar, Anpassungsaufwand, IP/Regulierung, Business Fit.`],
+    ["Anpassung & Pilot",
+`Transfer-Idee: ${t?t.t:"[Transfer-Idee]"} (aus ${tb?tb.name:"[Quellbranche]"})
+Zielbranche: ${br}, Unternehmenstyp: ${typLabel()}
+
+Was muss angepasst werden bei Kundenbedürfnissen, Technik, Regulierung, Kosten, Geschäftsmodell und IP?
+Schlage einen 30-Tage-Pilot vor: Wochenplan, mögliche Partner, eine Erfolgsmetrik mit Zielwert sowie Stop- und Scale-Kriterien.`]
+  ];
+}
+function navLinks(){
+  const q=encodeURIComponent((S.s.terms||S.a.funktion||"").trim());
+  const L=[
+    ["Google Scholar","Fachliteratur",`https://scholar.google.com/scholar?q=${q}`],
+    ["Lens.org","Patente + Literatur",`https://www.lens.org/lens/search/patent/list?q=${q}`],
+    ["Espacenet","Patente (EPA)",`https://worldwide.espacenet.com/patent/search?q=${q}`],
+    ["Google Patents","Patente",`https://patents.google.com/?q=${q}`],
+    ["DEPATISnet","Patente (DPMA)","https://depatisnet.dpma.de/"],
+    ["AskNature","Bionik – hohe Distanz",`https://asknature.org/?s=${q}`],
+    ["AUMA Messedatenbank","Fremde Messen","https://www.auma.de/de/messen-finden"],
+    ["Crunchbase","Start-ups",`https://www.crunchbase.com/textsearch?q=${q}`]
+  ];
+  return L.map(([t,s,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}<span>${s}</span></a>`).join("");
+}
+
+/* ===================== Canvas-Inhalte ===================== */
+function canvasText(n){
+  const t=topIdea(), tb=branchOf(t), fb=branchesFilled();
+  switch(n){
+    case 1: return S.p.problem;
+    case 2: return S.a.abstrakt;
+    case 3: return S.a.funktion;
+    case 4: return fb.map(b=>"• "+b.name).join("\n");
+    case 5: return fb.filter(b=>has(b.loesung)).map(b=>`• ${b.name}: ${b.loesung}`).join("\n");
+    case 6: return fb.map(b=>`• ${b.name}: ${b.dist||"?"}`).join("\n");
+    case 7: return [t?`Idee: ${t.t}${tb?" ("+tb.name+")":""}`:"",S.ad.uebernommen].filter(has).join("\n");
+    case 8: return DIMS.filter(d=>has(S.ad.dims[d[0]])).map(d=>`• ${d[1]}: ${S.ad.dims[d[0]]}`).join("\n");
+    case 9: return S.pi.partner.filter(p=>has(p.name)).map(p=>`• ${p.name}${p.rolle?" ("+p.rolle+")":""}`).join("\n");
+    case 10: return [has(S.ad.ip)?"IP: "+S.ad.ip:"",has(S.ad.reg)?"Regulierung: "+S.ad.reg:""].filter(Boolean).join("\n");
+    case 11: return S.pi.idee;
+    case 12: return [S.pi.metrik,has(S.pi.ziel)?"Ziel: "+S.pi.ziel:""].filter(has).join("\n");
+  }
+  return "";
+}
+let _mctx;
+function measure(t,font){ if(!_mctx) _mctx=document.createElement("canvas").getContext("2d"); _mctx.font=font; return _mctx.measureText(t).width; }
+function wrap(text,width,font,maxLines){
+  const out=[];
+  String(text||"").split("\n").forEach(par=>{
+    if(!par.trim()) return;
+    let line="";
+    par.split(/\s+/).forEach(wd=>{
+      const tryL=line?line+" "+wd:wd;
+      if(measure(tryL,font)<=width||!line){ line=tryL; }
+      else { out.push(line); line=wd; }
+      while(measure(line,font)>width&&line.length>4){ // überlange Wörter hart umbrechen
+        let k=line.length; while(k>1&&measure(line.slice(0,k),font)>width) k--; out.push(line.slice(0,k)); line=line.slice(k);
+      }
+    });
+    if(line) out.push(line);
+  });
+  if(out.length>maxLines){ const r=out.slice(0,maxLines); let l=r[maxLines-1]; while(l.length&&measure(l+" …",font)>width) l=l.slice(0,-1); r[maxLines-1]=l+" …"; return {lines:r,cut:true}; }
+  return {lines:out,cut:false};
+}
+const xe=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function canvasSvg(){
+  const W=1123,H=794,M=28,G=14,TOP=118,BOT=46;
+  const cw=(W-2*M-3*G)/4, fh=(H-TOP-BOT-2*G)/3;
+  const F="Arial, Helvetica, sans-serif", FM="'Courier New', Courier, monospace";
+  const fontBody=`11.5px ${F}`;
+  const t=topIdea(), sc=t?ideaScore(t).pct:null;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${F}" role="img" aria-label="Cross-Industry Innovation Canvas">`;
+  s+=`<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  // Kopf
+  s+=`<text x="${M}" y="${M+16}" font-size="20" font-weight="bold" fill="#1d1f22">Cross-Industry Innovation Canvas</text>`;
+  s+=`<text x="${W-M}" y="${M+16}" font-size="11" text-anchor="end" fill="#6b6f76" font-family="${FM}">${xe(S.p.date||"")}</text>`;
+  const sub=[S.p.name||"Projekt",S.p.branche?"Branche: "+S.p.branche:"",S.p.team?"Team: "+S.p.team:"",typLabel()].filter(Boolean).join("  ·  ");
+  s+=`<text x="${M}" y="${M+36}" font-size="12" fill="#4a4e55">${xe(sub)}</text>`;
+  s+=`<line x1="${M}" y1="${M+48}" x2="${W-M}" y2="${M+48}" stroke="#1d1f22" stroke-width="1.2"/>`;
+  // Phasenköpfe
+  PHASES.forEach((ph,c)=>{
+    const x=M+c*(cw+G), y=TOP-34;
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="22" fill="${ph.c}"/>`;
+    s+=`<text x="${x+8}" y="${y+15}" font-size="11" font-weight="bold" fill="#fff" letter-spacing="1">${ph.k} · ${ph.t.toUpperCase()}</text>`;
+    s+=`<text x="${x+cw-8}" y="${y+15}" font-size="10" fill="#fff" text-anchor="end" font-family="${FM}">${String(c*3+1).padStart(2,"0")}–${String(c*3+3).padStart(2,"0")}</text>`;
+    if(c<3){ const ax=x+cw+2; s+=`<path d="M${ax} ${y+4} L${ax+G-4} ${y+11} L${ax} ${y+18} Z" fill="#9aa0a8"/>`; }
+  });
+  // Felder
+  CANVAS.forEach(([n,title,ph])=>{
+    const col=ph, row=(n-1)%3, x=M+col*(cw+G), y=TOP+row*(fh+G), c=PHASES[ph].c;
+    const txt=canvasText(n);
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="${fh}" fill="#ffffff" stroke="#c9c7c0" stroke-width="1"/>`;
+    s+=`<rect x="${x}" y="${y}" width="3" height="${fh}" fill="${c}"/>`;
+    s+=`<text x="${x+12}" y="${y+18}" font-size="11" fill="${c}" font-family="${FM}" font-weight="bold">${String(n).padStart(2,"0")}</text>`;
+    const T=title.toUpperCase(), tw=measure(T,`bold 10.5px ${F}`)+T.length*0.6, tight=tw>cw-46;
+    s+=`<text x="${x+34}" y="${y+18}" font-size="${tight?9.5:10.5}" font-weight="bold" fill="#1d1f22" letter-spacing="${tight?0.1:0.6}">${xe(T)}</text>`;
+    s+=`<line x1="${x+12}" y1="${y+26}" x2="${x+cw-10}" y2="${y+26}" stroke="#e2e0da"/>`;
+    const maxL=Math.floor((fh-40)/15);
+    if(has(txt)){
+      const {lines}=wrap(txt,cw-24,fontBody,maxL);
+      lines.forEach((l,i)=>{ s+=`<text x="${x+12}" y="${y+44+i*15}" font-size="11.5" fill="#1d1f22">${xe(l)}</text>`; });
+    } else {
+      s+=`<text x="${x+12}" y="${y+44}" font-size="11" fill="#b0b3b8" font-style="italic">– offen –</text>`;
+    }
+  });
+  // Fuß
+  const fy=H-BOT+22;
+  s+=`<line x1="${M}" y1="${fy-14}" x2="${W-M}" y2="${fy-14}" stroke="#c9c7c0"/>`;
+  s+=`<text x="${M}" y="${fy}" font-size="10" fill="#6b6f76" font-family="${FM}">TRANSFER-FIT TOP-IDEE: ${sc===null?"–":sc+" %"}   ·   BRANCHEN: ${branchesFilled().length}   ·   IDEEN BEWERTET: ${ranking().length}</text>`;
+  s+=`<text x="${W-M}" y="${fy}" font-size="10" fill="#6b6f76" text-anchor="end">Quellen: ${xe(SOURCES)}</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
+/* ===================== Diagramme ===================== */
+function chartSweet(){
+  const W=640,H=300,L=52,R=20,T=24,B=44, pw=W-L-R, ph=H-T-B;
+  const cats=["niedrig","mittel","hoch"], cx=k=>L+pw*(0.17+0.33*cats.indexOf(k)), yv=v=>T+ph*(1-v/100);
+  let s=`<svg class="chart" font-family="Arial, Helvetica, sans-serif" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kognitive Distanz gegen Transfer-Fit">`;
+  [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${L}" y1="${yv(v)}" x2="${W-R}" y2="${yv(v)}" stroke="var(--line)"/><text x="${L-8}" y="${yv(v)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${v}</text>`; });
+  // Sweet-Spot-Band + umgekehrtes U (schematisch)
+  s+=`<rect x="${L+pw*0.34}" y="${T}" width="${pw*0.32}" height="${ph}" fill="var(--accent)" opacity=".07"/>`;
+  s+=`<path d="M${L+pw*0.03} ${yv(22)} Q ${L+pw*0.5} ${yv(118)} ${L+pw*0.97} ${yv(22)}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+  s+=`<text x="${L+pw*0.5}" y="${T+14}" font-size="11" text-anchor="middle" fill="var(--muted)">Sweet Spot (umgekehrtes U, schematisch)</text>`;
+  cats.forEach(k=>{ s+=`<text x="${cx(k)}" y="${H-B+20}" font-size="12" text-anchor="middle" fill="var(--ink)">${k}</text>`; });
+  s+=`<text x="${L+pw/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--muted)">kognitive Distanz der Quellbranche</text>`;
+  s+=`<text x="14" y="${T+ph/2}" font-size="11" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 14 ${T+ph/2})">Transfer-Fit %</text>`;
+  const ti=topIdx(), r=ranking(), cnt={};
+  r.forEach(x=>{ const b=branchOf(x.x); if(!b||!b.dist) return; const k=b.dist; cnt[k]=(cnt[k]||0)+1; const off=((cnt[k]-1)%5-2)*14;
+    const X=cx(k)+off, Y=yv(x.pct), top=x.i===ti, rank=r.indexOf(x)+1;
+    s+=`<circle cx="${X}" cy="${Y}" r="${top?9:7}" fill="${top?"var(--accent)":"var(--card)"}" stroke="var(--accent)" stroke-width="1.6"/>`;
+    s+=`<text x="${X}" y="${Y+4}" font-size="10" text-anchor="middle" fill="${top?"#fff":"var(--accent)"}" font-weight="bold">${rank}</text>`; });
+  s+=`</svg>`;
+  return s;
+}
+function chartRank(){
+  const r=ranking(); const W=640, rowH=26, L=210, R=56, T=10, H=T+Math.max(1,r.length)*rowH+28;
+  const pw=W-L-R, xv=v=>L+pw*v/100, ti=topIdx();
+  let s=`<svg class="chart" font-family="Arial, Helvetica, sans-serif" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ranking Transfer-Fit">`;
+  [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${xv(v)}" y1="${T}" x2="${xv(v)}" y2="${H-24}" stroke="var(--line)"/><text x="${xv(v)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--muted)">${v} %</text>`; });
+  if(!r.length) s+=`<text x="${L}" y="${T+18}" font-size="12" fill="var(--muted)">Noch keine bewerteten Ideen.</text>`;
+  r.forEach((x,k)=>{ const y=T+k*rowH, lbl=`${k+1}. ${x.x.t}`; let l=lbl; while(l.length>3&&measure(l,"12px Arial")>L-24) l=l.slice(0,-1); if(l!==lbl) l=l.slice(0,-1)+"…";
+    s+=`<text x="${L-10}" y="${y+16}" font-size="12" text-anchor="end" fill="var(--ink)">${xe(l)}</text>`;
+    s+=`<rect x="${L}" y="${y+5}" width="${Math.max(1,pw*x.pct/100)}" height="15" fill="var(--accent)" opacity="${x.i===ti?1:.45}"/>`;
+    s+=`<text x="${xv(x.pct)+6}" y="${y+17}" font-size="11.5" fill="var(--ink)">${x.pct} %${x.complete?"":" *"}</text>`; });
+  s+=`</svg>`;
+  return s;
+}
+
+/* ===================== Markdown ===================== */
+function buildMd(){
+  const p=S.p, a=S.a, L=[], t=topIdea(), tb=branchOf(t), r=ranking();
+  L.push(`# Cross-Industry Innovation: ${p.name||"Projekt"}`,"");
+  L.push("| | |","|---|---|",`| **Projekt** | ${mdc(p.name)||"–"} |`,`| **Team** | ${mdc(p.team)||"–"} |`,`| **Datum** | ${p.date||"–"} |`,`| **Eigene Branche** | ${mdc(p.branche)||"–"} |`,`| **Unternehmenstyp** | ${typLabel()} |`);
+  if(t) L.push(`| **Top-Idee** | ${mdc(t.t)}${tb?" ("+mdc(tb.name)+")":""} – Transfer-Fit ${ideaScore(t).pct??"–"} % |`);
+  L.push("");
+  L.push("## Cross-Industry Innovation Canvas","","| Nr. | Phase | Feld | Inhalt |","|---:|---|---|---|");
+  CANVAS.forEach(([n,title,ph])=>L.push(`| ${n} | ${PHASES[ph].t} | **${title}** | ${mdc(canvasText(n))||"–"} |`));
+  L.push("");
+  L.push("## A · Abstraktion","");
+  L.push("**Ausgangsproblem**","",has(p.problem)?p.problem.trim():"*nicht ausgefüllt*","");
+  L.push(`**Relevante Funktion:** ${has(a.funktion)?a.funktion.trim():"–"}`,"");
+  if(has(a.beduerfnis)) L.push(`**Dahinterliegendes Bedürfnis:** ${a.beduerfnis.trim()}`,"");
+  if(has(a.konflikte)) L.push(`**Zielkonflikte / Anforderungen:** ${a.konflikte.trim()}`,"");
+  L.push("**Abstrakte Problemformulierung**","",has(a.abstrakt)?"> "+a.abstrakt.trim().replace(/\n+/g," "):"*nicht ausgefüllt*","");
+  L.push("## B · Analogie","","### Suchstrategien","");
+  const st=STRATS.filter(x=>S.s.strat[x[0]]);
+  if(st.length){ L.push("| Strategie | Vorgehen / Ergebnis |","|---|---|"); st.forEach(x=>L.push(`| ${x[1]} | ${mdc(S.s.notes[x[0]])||"–"} |`)); } else L.push("Keine gewählt.");
+  L.push("");
+  if(has(S.s.terms)) L.push(`**Suchbegriffe:** ${S.s.terms.trim()}`,"");
+  L.push("### Analoge Branchen und kognitive Distanz","");
+  const fb=branchesFilled();
+  if(fb.length){ L.push("| Quellbranche | Konkretes Lösungsbeispiel | Distanz | Quelle |","|---|---|---|---|"); fb.forEach(b=>L.push(`| ${mdc(b.name)} | ${mdc(b.loesung)||"–"} | ${b.dist||"–"} | ${mdc(b.quelle)||"–"} |`)); } else L.push("Keine eingetragen.");
+  L.push("");
+  L.push("## C · Anpassung","","### Transfer-Fit-Check","");
+  const named=S.ideas.filter(i=>has(i.t));
+  if(named.length){
+    L.push(`| Rang | Idee | Quellbranche | Bewertung S · N · D · A · IP · B | Fit |`,`|---:|---|---|---|---:|`);
+    const ordered=[...r.map(x=>x.x),...named.filter(i=>!r.some(x=>x.x===i))];
+    ordered.forEach(i=>{ const sc=ideaScore(i), rk=r.findIndex(x=>x.x===i); L.push(`| ${rk<0?"–":rk+1} | ${mdc(i.t)}${i===t?" ★":""} | ${mdc(i.b)||"–"} | ${CRIT.map(c=>i.s[c[0]]||"–").join(" · ")} | ${sc.pct===null?"–":sc.pct+" %"}${sc.pct!==null&&!sc.complete?" *":""} |`); });
+    L.push("",`Kriterien und Gewichte: S = ${CRIT[0][1]} ${S.w.struk} %, N = ${CRIT[1][1]} ${S.w.neu} %, D = ${CRIT[2][1]} ${S.w.dist} %, A = ${CRIT[3][1]} ${S.w.anp} %, IP = ${CRIT[4][1]} ${S.w.ip} %, B = ${CRIT[5][1]} ${S.w.biz} %. Skala 1–5, 100 % = überall 5. ★ = ausgewählte Idee${r.some(x=>!x.complete)?"; * = unvollständig bewertet":""}.`,"");
+  } else L.push("Keine Ideen bewertet.","");
+  L.push("### Übertragung der Top-Idee","");
+  L.push(`**Idee:** ${t?t.t+(tb?" (aus "+tb.name+")":""):"–"}`,"");
+  L.push("**Übertragbare Elemente**","",has(S.ad.uebernommen)?S.ad.uebernommen.trim():"*nicht ausgefüllt*","");
+  L.push("**Notwendige Anpassungen**","","| Dimension | Anpassung |","|---|---|");
+  DIMS.forEach(d=>L.push(`| ${d[1]} | ${mdc(S.ad.dims[d[0]])||"–"} |`));
+  L.push(`| IP | ${mdc(S.ad.ip)||"–"} |`,`| Regulierung | ${mdc(S.ad.reg)||"–"} |`,"");
+  L.push("**Risikocheck**","","| Risiko | Einschätzung | Gegenmaßnahme |","|---|---|---|");
+  RISKS.forEach(rk=>{const x=S.ad.risks[rk[0]]||{}; L.push(`| ${rk[1]} | ${x.v==="ok"?"🟢 beherrschbar":x.v==="offen"?"🟡 offen":x.v==="kritisch"?"🔴 kritisch":"–"} | ${mdc(x.m)||"–"} |`);});
+  L.push("");
+  L.push("## D · Umsetzung","");
+  L.push("**Pilotidee**","",has(S.pi.idee)?S.pi.idee.trim():"*nicht ausgefüllt*","");
+  const pa=S.pi.partner.filter(x=>has(x.name));
+  L.push("**Potenzielle Partner**","");
+  if(pa.length){ L.push("| Partner | Rolle | Beitrag |","|---|---|---|"); pa.forEach(x=>L.push(`| ${mdc(x.name)} | ${mdc(x.rolle)||"–"} | ${mdc(x.beitrag)||"–"} |`)); } else L.push("Keine.");
+  L.push("");
+  L.push("| Steuerung | |","|---|---|",`| **Erfolgsmetrik** | ${mdc(S.pi.metrik)||"–"} |`,`| **Zielwert** | ${mdc(S.pi.ziel)||"–"} |`,`| **Stop / Pivot, wenn …** | ${mdc(S.pi.stop)||"–"} |`,`| **Scale, wenn …** | ${mdc(S.pi.scale)||"–"} |`,`| **Review-Termin** | ${S.pi.review||"–"} |`,"");
+  L.push("**30-Tage-Plan**","","| Zeitraum | Aufgabe | Verantwortlich |","|---|---|---|");
+  S.pi.plan.forEach(x=>L.push(`| ${mdc(x.w)} | ${mdc(x.a)||"–"} | ${mdc(x.who)||"–"} |`));
+  L.push("");
+  const open=[0,1,2,3,4,5,6].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>`${STEPS[i][0]}: ${h.t}`));
+  L.push("## Plausibilitätscheck","");
+  if(open.length) open.forEach(x=>L.push("- "+x)); else L.push("Keine offenen Punkte.");
+  L.push("","---","",`*Erstellt mit dem Cross-Industry-Assistenten (CIM Modul 2, Einheit 6). Canvas nach ${SOURCES}. Gewichte des Transfer-Fit-Checks aus dem Kurs; Bewertung und Entscheidung bleiben beim Team.*`);
+  L.push("",`<!-- cross-industry-data:${b64e(JSON.stringify({...S,step:0}))} -->`);
+  return L.join("\n");
+}
+const b64e=t=>btoa(unescape(encodeURIComponent(t)));
+const b64d=t=>decodeURIComponent(escape(atob(t)));
+
+/* ===================== Rendering ===================== */
+const view=document.getElementById("view");
+function renderSteps(){
+  document.getElementById("steps").innerHTML=STEPS.map(([s,ph],i)=>`<button class="${i===S.step?"active":i<S.step?"done":""}" data-go="${i}">${ph>=0?`<span class="ph" style="background:${i===S.step?"#fff":PHASES[ph].c}"></span>`:""}${i+1}. ${s}</button>`).join("");
+}
+function nav(){
+  return `<div class="nav"><button class="btn ghost" data-go="${S.step-1}" ${S.step===0?"disabled":""}>← Zurück</button>
+  ${S.step<STEPS.length-1?`<button class="btn" data-go="${S.step+1}">Weiter →</button>`:""}</div>`;
+}
+const phaseTag=i=>`<span class="small mono" style="color:${PHASES[i].c}">${PHASES[i].k} · ${PHASES[i].t.toUpperCase()}</span>`;
+const fieldTag=n=>`<span class="small mono">[${String(n).padStart(2,"0")}]</span>`;
+
+function vProjekt(){
+  return `<div class="card">${phaseTag(0)}<h2>Projekt & Ausgangsproblem</h2><p class="hint">Leitidee: Die Lösung für dein Problem gibt es vielleicht schon – nur in einer anderen Branche. Starte mit dem konkreten Problem, so wie es heute auftritt.</p>
+  <div class="grid2">
+    <div><label>Projektname</label>${inp("p.name","z. B. Wartezeit an der Mensakasse")}</div>
+    <div><label>Datum</label>${inp("p.date","","date")}</div>
+    <div><label>Team</label>${inp("p.team","Namen, Komma-getrennt")}</div>
+    <div><label>Eigene Branche</label>${inp("p.branche","z. B. Hochschulgastronomie, Sensorik, Maschinenbau")}</div>
+  </div>
+  <label>Unternehmenstyp <span class="small">– steuert die Tipps für Pilot und Organisation</span></label>${seg("p.typ",[["kmu","KMU"],["gross","Großunternehmen"]])}
+  <label>${fieldTag(1)} Ausgangsproblem</label>${ta("p.problem","Was funktioniert heute nicht? Für wen, wie oft, wie stark? Zahlen, wenn vorhanden. Noch keine Lösung reinschreiben.","style='min-height:100px'")}
+  <div id="hints">${hintsHtml(0)}</div></div>`;
+}
+function vAbstrakt(){
+  return `<div class="card">${phaseTag(0)}<h2>Problem abstrahieren</h2><p class="hint">Funktional formulieren statt produktbezogen. Kursbeispiel: nicht „bessere Kasse“, sondern „viele Nutzer schnell, fehlerarm und verständlich durch einen Bezahlprozess führen“.</p>
+  <label>${fieldTag(3)} Relevante Funktion <span class="small">– Verb + Objekt</span></label>${inp("a.funktion","z. B. Durchsatz unter Spitzenlast erhöhen · Wärme gleichmäßig verteilen · Fehler früh erkennen")}
+  <div class="grid2">
+    <div><label>Dahinterliegendes Bedürfnis</label>${ta("a.beduerfnis","Was will der Nutzer eigentlich erreichen? (Job-to-be-done)")}</div>
+    <div><label>Zielkonflikte / Anforderungen</label>${ta("a.konflikte","z. B. schnell UND fehlerarm · günstig UND robust · sicher UND einfach")}</div>
+  </div>
+  <label>${fieldTag(2)} Abstrakte Problemformulierung</label>${ta("a.abstrakt","Wie können wir [Funktion] für [wen] unter [Bedingungen/Zielkonflikten] erreichen? – ohne Produkt- oder Branchenbegriffe.","style='min-height:90px'")}
+  <div class="stageinfo"><b>Test:</b> Würde eine Person aus einer völlig anderen Branche den Satz verstehen und sagen „das Problem haben wir auch“? Dann ist er abstrakt genug.</div>
+  <div id="hints">${hintsHtml(1)}</div></div>`;
+}
+function vSuche(){
+  return `<div class="card">${phaseTag(1)}<h2>Suchstrategien</h2><p class="hint">Welche Branche hat ein ähnliches Problem schon gelöst? Pro Suchfeld mindestens zwei Strategien kombinieren.</p>
+  <div class="checks">${STRATS.map(([k,t,d])=>`<div class="check"><label><input type="checkbox" data-chk="s.strat.${k}" ${S.s.strat[k]?"checked":""}><span><b>${t}</b><span class="small">${d}</span></span></label>
+    ${S.s.strat[k]?`<input data-k="s.notes.${k}" value="${esc(S.s.notes[k])}" placeholder="Vorgehen / Ergebnis, z. B. wen gefragt, welche Messe, welche Treffer" style="margin-top:8px">`:""}</div>`).join("")}</div>
+  <div id="hints">${hintsHtml(2)}</div></div>
+  <div class="card"><h2>Recherche-Navigator</h2><p class="hint">Funktionale Suchbegriffe eingeben – die Links suchen direkt danach (sonst wird die Funktion aus Schritt 2 verwendet).</p>
+  <label>Suchbegriffe</label>${inp("s.terms","z. B. queue throughput peak demand · Warteschlange Spitzenlast")}
+  <div class="links" id="navlinks">${navLinks()}</div></div>
+  <div class="card"><h2>KI-Prompt-Kit</h2><p class="hint">Die Prompts übernehmen deine Eingaben. KI beschleunigt die Suche – Quellen prüfen, bewerten und entscheiden bleibt beim Team. Keine vertraulichen Daten in öffentliche KI-Dienste geben.</p>
+  ${prompts().map(([t,txt],i)=>`<h3>${i+1}. ${t}</h3><pre class="prompt" id="pr${i}">${esc(txt)}</pre><button class="btn ghost sm" data-copy="${i}">Kopieren</button> <span class="toast" id="prt${i}"></span>`).join("")}
+  </div>`;
+}
+function vBranchen(){
+  return `<div class="card">${phaseTag(1)}<h2>Analoge Branchen & kognitive Distanz</h2><p class="hint">3–5 Quellbranchen mit je einem konkreten Lösungsbeispiel. Distanz: niedrig = verständlich, aber wenig neu · hoch = neu, aber schwer aufnehmbar · <b>mittel = meist der Sweet Spot</b>.</p>
+  <div class="scroll"><table><tr><th>${fieldTag(4)} Quellbranche</th><th>${fieldTag(5)} Konkretes Lösungsbeispiel</th><th>${fieldTag(6)} Distanz</th><th>Quelle / Link</th><th></th></tr>
+  ${S.br.map((b,i)=>`<tr><td style="width:22%">${inp(`br.${i}.name`,i===0?"z. B. Luftfahrt":i===1?"z. B. Freizeitparks":"z. B. Formel 1")}</td>
+    <td>${ta(`br.${i}.loesung`,"Wer löst die Funktion dort wie? Unternehmen, Produkt, Prinzip.")}</td>
+    <td>${seg(`br.${i}.dist`,[["niedrig","niedrig"],["mittel","mittel"],["hoch","hoch"]])}</td>
+    <td style="width:18%">${inp(`br.${i}.quelle`,"URL, Patent, Gespräch")}</td>
+    <td><button class="del" data-del="br.${i}" title="Entfernen">×</button></td></tr>`).join("")}
+  </table></div><button class="btn ghost addrow" data-add="br">+ Branche</button>
+  <div id="hints">${hintsHtml(3)}</div></div>`;
+}
+function vFit(){
+  const opts=branchesFilled().map(b=>b.name);
+  const r=ranking(), ti=topIdx();
+  return `<div class="card">${phaseTag(2)}<h2>Transfer-Fit-Check</h2><p class="hint">Jede Transfer-Idee mit 1–5 bewerten (5 = am günstigsten). Gewichte aus dem Kurs, anpassbar.</p>
+  <div class="scroll"><table><tr>${CRIT.map(c=>`<th title="${esc(c[3])}">${c[1]}</th>`).join("")}<th>Σ</th></tr>
+  <tr>${CRIT.map(c=>`<td style="white-space:nowrap"><input type="number" min="0" max="100" data-k="w.${c[0]}" value="${esc(S.w[c[0]])}" style="width:62px"> <span class="small">%</span></td>`).join("")}<td class="scorecell" id="wsum">${CRIT.reduce((a,c)=>a+(+S.w[c[0]]||0),0)} %</td></tr></table></div>
+  <h3>Ideen</h3>
+  <div class="scroll"><table><tr><th>Transfer-Idee</th><th>Quellbranche</th>${CRIT.map(c=>`<th title="${esc(c[3])}">${c[1].split(" ")[0].replace("Strukturelle","Strukt.").replace("Anpassungsaufwand","Anpassung")}</th>`).join("")}<th>Fit</th><th></th></tr>
+  ${S.ideas.map((x,i)=>`<tr><td style="min-width:180px">${inp(`ideas.${i}.t`,"Was genau übertragen wir?")}</td>
+    <td style="min-width:120px">${sel(`ideas.${i}.b`,opts)}</td>
+    ${CRIT.map(c=>`<td class="sc">${sel(`ideas.${i}.s.${c[0]}`,["1","2","3","4","5"])}</td>`).join("")}
+    <td class="scorecell" data-live="score${i}">${(s=>s.pct===null?"–":s.pct+" %"+(s.complete?"":"*"))(ideaScore(x))}</td>
+    <td><button class="del" data-del="ideas.${i}" title="Entfernen">×</button></td></tr>`).join("")}
+  </table></div>
+  <button class="btn ghost addrow" data-add="ideas">+ Idee</button> <button class="btn ghost addrow" id="fromBranches">Ideen aus Branchen übernehmen</button>
+  <p class="small">Kriterien: ${CRIT.map(c=>`<b>${c[1]}</b> – ${c[3]}`).join(" · ")}</p>
+  <h3>Auswahl für Anpassung & Pilot</h3>
+  ${sel("top",[["auto","Automatisch: beste bewertete Idee"],...S.ideas.map((x,i)=>has(x.t)?[String(i),x.t]:null).filter(Boolean)],null)}
+  <div class="verdict"><div><div class="small">Ausgewählt</div><div class="big">${ti<0?"–":esc(S.ideas[ti].t)}</div></div><div class="mono small">${ti<0?"":`Transfer-Fit ${ideaScore(S.ideas[ti]).pct} % · Rang ${r.findIndex(x=>x.i===ti)+1} von ${r.length}`}</div></div>
+  <div id="hints">${hintsHtml(4)}</div></div>`;
+}
+function vAnpassen(){
+  const t=topIdea(), tb=branchOf(t);
+  return `<div class="card">${phaseTag(2)}<h2>Anpassen</h2><p class="hint">Transfer ist keine Kopie: übernommen wird die Lösungsstruktur, angepasst wird alles, was bei uns anders ist.</p>
+  <div class="stageinfo"><b>Idee:</b> ${t?esc(t.t):"– noch keine ausgewählt –"}${tb?` · <b>Quelle:</b> ${esc(tb.name)} (${esc(tb.dist||"Distanz ?")})`:""}${tb&&has(tb.loesung)?`<br><span class="small">${esc(tb.loesung)}</span>`:""}</div>
+  <label>${fieldTag(7)} Übertragbare Elemente</label>${ta("ad.uebernommen","Was wird 1:1 übernommen? Prinzip, Prozess, Technologie, Geschäftsmodell-Baustein …")}
+  <h3>${fieldTag(8)} Notwendige Anpassungen</h3>
+  <div class="grid2">${DIMS.map(d=>`<div><label>${d[1]}</label>${ta(`ad.dims.${d[0]}`,d[2])}</div>`).join("")}</div>
+  <h3>${fieldTag(10)} IP- / Regulierungsfragen</h3>
+  <div class="grid2"><div><label>IP</label>${ta("ad.ip","Schutzrechte der Quellbranche? Freedom-to-operate? Eigene Anmeldung? Lizenz oder Kooperation?")}</div>
+  <div><label>Regulierung</label>${ta("ad.reg","Normen, Zulassungen, Datenschutz, Haftung – was gilt bei uns, aber nicht in der Quellbranche?")}</div></div>
+  <h3>Risikocheck</h3>
+  <div class="scroll"><table><tr><th>Risiko (Kurs)</th><th>Einschätzung</th><th>Gegenmaßnahme</th></tr>
+  ${RISKS.map(([k,t,d])=>`<tr><td><b style="font-weight:500">${t}</b><div class="small">${d}</div></td><td>${seg(`ad.risks.${k}.v`,[["ok","beherrschbar"],["offen","offen"],["kritisch","kritisch"]])}</td><td>${inp(`ad.risks.${k}.m`,"Was tun wir dagegen?")}</td></tr>`).join("")}
+  </table></div>
+  <div id="hints">${hintsHtml(5)}</div></div>`;
+}
+function vPilot(){
+  const kmu=S.p.typ!=="gross";
+  return `<div class="card">${phaseTag(3)}<h2>Pilot & Aktionsplan</h2><p class="hint">Klein anfangen, schnell lernen, vorab festlegen, wann gestoppt oder skaliert wird.</p>
+  <div class="stageinfo"><b>Tipps für ${kmu?"KMU (6-Schritte-Ansatz)":"Großunternehmen"}</b><ul>${kmu?
+    "<li>Konkretes Problem → funktional abstrahieren → 3–5 analoge Branchen → Experten/Hochschule einbinden → kleiner Pilot → Lernen dokumentieren.</li><li>Hochschulkooperationen und KI-Recherche gleichen fehlende Explorationszeit aus.</li><li>Pilot so klein wählen, dass er ohne Sonderbudget machbar ist.</li>":
+    "<li>Scouting-Team oder Foresight-Einheit mit der Suche beauftragen.</li><li>Venture Clienting: Start-up der Quellbranche als Lieferant für den Pilot.</li><li>Entscheidungstor und Pilotbudget vorab festlegen – gegen Silos und Not-Invented-Here.</li>"}</ul></div>
+  <label>${fieldTag(11)} Pilotidee</label>${ta("pi.idee","Was testen wir, wo, mit wem, wie lange? Kleinster sinnvoller Test.")}
+  <h3>${fieldTag(9)} Potenzielle Partner</h3>
+  <div class="scroll"><table><tr><th>Partner</th><th>Rolle</th><th>Beitrag</th><th></th></tr>
+  ${S.pi.partner.map((x,i)=>`<tr><td>${inp(`pi.partner.${i}.name`,"Organisation / Person")}</td><td style="width:200px">${sel(`pi.partner.${i}.rolle`,ROLES)}</td><td>${inp(`pi.partner.${i}.beitrag`,"Wissen, Zugang, Technik, Testumgebung …")}</td><td><button class="del" data-del="pi.partner.${i}">×</button></td></tr>`).join("")}
+  </table></div><button class="btn ghost addrow" data-add="partner">+ Partner</button>
+  <h3>${fieldTag(12)} Erfolgsmetrik & Entscheidung</h3>
+  <div class="grid2"><div><label>Erfolgsmetrik</label>${inp("pi.metrik","z. B. mittlere Wartezeit, Fehlerquote, Durchsatz/h")}</div>
+  <div><label>Zielwert</label>${inp("pi.ziel","z. B. −30 % gegenüber Ausgangswert")}</div>
+  <div><label>Stop / Pivot, wenn …</label>${inp("pi.stop","z. B. < 10 % Verbesserung oder Nutzer lehnen ab")}</div>
+  <div><label>Scale, wenn …</label>${inp("pi.scale","z. B. Zielwert erreicht und Kosten im Rahmen")}</div></div>
+  <label>Review-Termin</label>${inp("pi.review","","date","style='max-width:220px'")}
+  <h3>30-Tage-Plan</h3>
+  <div class="scroll"><table><tr><th style="width:110px">Zeitraum</th><th>Aufgabe</th><th style="width:180px">Verantwortlich</th><th></th></tr>
+  ${S.pi.plan.map((x,i)=>`<tr><td>${inp(`pi.plan.${i}.w`)}</td><td>${inp(`pi.plan.${i}.a`,x.ph||"Aufgabe")}</td><td>${inp(`pi.plan.${i}.who`)}</td><td><button class="del" data-del="pi.plan.${i}">×</button></td></tr>`).join("")}
+  </table></div><button class="btn ghost addrow" data-add="plan">+ Zeile</button>
+  <div id="hints">${hintsHtml(6)}</div></div>`;
+}
+function vErgebnis(){
+  const warns=[0,1,2,3,4,5,6].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>({i,t:h.t})));
+  return `<div class="card"><h2>Cross-Industry Innovation Canvas</h2><p class="hint">Die 12 Felder nach Prozessphase. Lange Texte werden im Canvas gekürzt – vollständig stehen sie im Dokument (PDF/.md).</p>
+  <div class="sheet" id="sheet">${canvasSvg()}</div>
+  <div class="row-actions" style="margin-top:12px"><button class="btn ghost sm" id="dlsvg">Canvas als .svg</button><button class="btn ghost sm" id="dlpng">Canvas als .png</button></div></div>
+  <div class="card"><h2>Plausibilitätscheck</h2><p class="hint">Offene Punkte aus allen Schritten – Klick führt zum Schritt.</p>
+  ${warns.length?`<div class="hints">${warns.map(w=>`<div class="warn" data-go="${w.i}" style="cursor:pointer"><span class="mono small">${STEPS[w.i][0]}</span> · ${esc(w.t)}</div>`).join("")}</div>`:`<div class="hints"><div class="ok">Keine offenen Punkte.</div></div>`}</div>
+  <div class="card"><h2>Auswertung</h2>
+  <h3>Kognitive Distanz vs. Transfer-Fit</h3><p class="small">Zahl = Rang im Transfer-Fit-Check, gefüllter Punkt = ausgewählte Idee.</p>${chartSweet()}
+  <h3>Ranking Transfer-Fit</h3>${chartRank()}${ranking().some(x=>!x.complete)?`<p class="small">* unvollständig bewertet</p>`:""}</div>
+  <div class="card"><h2>Ergebnis exportieren</h2><p class="hint">PDF zum Weitergeben (Canvas quer + Dokument + Diagramme), .md zum Weiterarbeiten (lässt sich wieder laden), .json als reine Projektdatei.</p>
+  <div class="row-actions"><button class="btn" id="pdf">PDF herunterladen</button><button class="btn ghost" id="dl">.md herunterladen</button><button class="btn ghost" id="dljson">.json herunterladen</button><button class="btn ghost" id="copy">Markdown kopieren</button><button class="btn ghost" id="reset">Neues Projekt</button><span class="toast" id="toast"></span></div>
+  <details><summary>Markdown-Vorschau</summary><pre id="md">${esc(buildMd())}</pre></details></div>`;
+}
+function render(){
+  renderSteps();
+  view.innerHTML=[vProjekt,vAbstrakt,vSuche,vBranchen,vFit,vAnpassen,vPilot,vErgebnis][S.step]()+nav();
+}
+function live(){
+  const h=document.getElementById("hints"); if(h) h.innerHTML=hintsHtml(S.step);
+  const nl=document.getElementById("navlinks"); if(nl) nl.innerHTML=navLinks();
+  if(S.step===4){ S.ideas.forEach((x,i)=>{const c=document.querySelector(`[data-live="score${i}"]`); if(c){const s=ideaScore(x); c.textContent=s.pct===null?"–":s.pct+" %"+(s.complete?"":"*");}});
+    const ws=document.getElementById("wsum"); if(ws) ws.textContent=CRIT.reduce((a,c)=>a+(+S.w[c[0]]||0),0)+" %"; }
+}
+function rerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+
+/* ===================== Events ===================== */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");
+  if(g&&!g.disabled){S.step=Math.max(0,Math.min(STEPS.length-1,+g.dataset.go));save();render();window.scrollTo(0,0);return;}
+  const t=e.target, id=t.id;
+  if(t.dataset.add){
+    const k=t.dataset.add;
+    if(k==="br") S.br.push(blankBranch());
+    if(k==="ideas") S.ideas.push(blankIdea());
+    if(k==="partner") S.pi.partner.push({name:"",rolle:"",beitrag:""});
+    if(k==="plan") S.pi.plan.push({w:"",a:"",who:""});
+    save();rerender();return;
+  }
+  if(t.dataset.del){
+    const ks=t.dataset.del.split("."), idx=+ks.pop(), arr=getPath(ks.join("."));
+    const removed=arr[idx]; arr.splice(idx,1);
+    if(ks[0]==="ideas"){ if(S.top!=="auto"){ const ti=+S.top; S.top=ti===idx?"auto":ti>idx?String(ti-1):S.top; } }
+    if(!arr.length){ arr.push(ks[0]==="br"?blankBranch():ks[0]==="ideas"?blankIdea():ks.at(-1)==="partner"?{name:"",rolle:"",beitrag:""}:{w:"",a:"",who:""}); }
+    save();rerender();return;
+  }
+  if(t.dataset.copy!==undefined){ copyText(document.getElementById("pr"+t.dataset.copy).textContent,document.getElementById("prt"+t.dataset.copy),document.getElementById("pr"+t.dataset.copy)); return; }
+  if(id==="fromBranches"){
+    const ex=new Set(S.ideas.map(i=>i.b).filter(Boolean));
+    const add=branchesFilled().filter(b=>!ex.has(b.name)).map(b=>{const x=blankIdea(); x.b=b.name; x.t=has(b.loesung)?b.loesung.split(/[.;\n]/)[0].slice(0,80):"Lösung aus "+b.name; return x;});
+    S.ideas=S.ideas.filter(i=>has(i.t)).concat(add); if(!S.ideas.length) S.ideas=[blankIdea()];
+    save();rerender();flash(add.length?`${add.length} Idee${add.length===1?"":"n"} übernommen – Titel bitte schärfen.`:"Alle Branchen sind schon als Idee vorhanden.");return;
+  }
+  if(id==="example"){ S=normalize(JSON.parse(JSON.stringify(EXAMPLE))); S.step=7; save(); render(); window.scrollTo(0,0); flash("Beispiel geladen ✓"); return; }
+  if(id==="reset"){ const ra=t.closest(".row-actions"); ra.innerHTML=`<span>Alle Eingaben löschen?</span><button class="btn" id="resetyes" style="background:var(--kill);border-color:var(--kill)">Ja, löschen</button><button class="btn ghost" id="resetno">Abbrechen</button>`; return; }
+  if(id==="resetyes"){ S=fresh(); save(); render(); window.scrollTo(0,0); return; }
+  if(id==="resetno"){ rerender(); return; }
+  if(id==="pdf"){ makePdf(); return; }
+  if(id==="dl"){ saveFile(fileName("md"),buildMd(),"text/markdown").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich – nutze „Kopieren“.")); return; }
+  if(id==="dljson"){ saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich.")); return; }
+  if(id==="copy"){ copyText(buildMd(),document.getElementById("toast"),document.getElementById("md")); return; }
+  if(id==="dlsvg"){ saveFile(fileName("svg").replace("cross-industry_","canvas_"),canvasSvg(),"image/svg+xml").then(ok=>toast(ok?"SVG gespeichert ✓":"Speichern nicht möglich.")); return; }
+  if(id==="dlpng"){ pdfSvgToPng(canvasSvg(),1123,794,2).then(url=>fetch(url)).then(r=>r.blob()).then(b=>saveFile(fileName("png").replace("cross-industry_","canvas_"),b,"image/png")).then(ok=>toast(ok?"PNG gespeichert ✓":"Speichern nicht möglich.")).catch(()=>toast("PNG nicht möglich.")); return; }
+});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.chk){ setPath(el.dataset.chk,el.checked); save(); rerender(); return; }
+  if(!el.dataset.k) return;
+  if(el.type==="radio"&&!el.checked) return;
+  setPath(el.dataset.k,el.value); save();
+  if(el.tagName==="SELECT"||el.type==="radio"){ rerender(); return; }
+  live();
+});
+document.addEventListener("change",e=>{ const el=e.target; if(el.dataset.k&&(el.tagName==="SELECT"||el.type==="radio")&&getPath(el.dataset.k)!==el.value){ setPath(el.dataset.k,el.value); save(); rerender(); } });
+
+function toast(t){ const el=document.getElementById("toast"); if(el) el.textContent=t; }
+function flash(t){ const el=document.getElementById("gtoast"); if(!el) return; el.textContent=t; clearTimeout(flash._t); flash._t=setTimeout(()=>el.textContent="",4000); }
+async function copyText(txt,toastEl,selectEl){
+  try{ await navigator.clipboard.writeText(txt); if(toastEl) toastEl.textContent="Kopiert ✓"; }
+  catch(e){ if(selectEl){ const r=document.createRange(); r.selectNodeContents(selectEl); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } if(toastEl) toastEl.textContent="Markiert – mit Strg/Cmd+C kopieren"; }
+}
+function fileName(ext){
+  const n=(S.p.name||"projekt").toLowerCase().replace(/[äöüß]/g,c=>({ä:"ae",ö:"oe",ü:"ue",ß:"ss"}[c])).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"projekt";
+  return `cross-industry_${n}_${S.p.date||"datum"}.${ext}`;
+}
+async function saveFile(name,data,mime){
+  const blob=data instanceof Blob?data:new Blob([data],{type:mime});
+  try{ if(window.claude&&window.claude.use){ const dl=await window.claude.use("downloads"); if(dl){ try{await dl.save({filename:name,data:blob});}catch(e){await dl.save({filename:name,data:typeof data==="string"?data:blob});} return true; } } }catch(e){ return false; }
+  try{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); return true; }catch(e){ return false; }
+}
+
+/* ===================== Laden / Speichern ===================== */
+function loadText(txt,name){
+  let obj; const m=txt.match(/cross-industry-data:([A-Za-z0-9+\/=]+)/);
+  if(m) obj=JSON.parse(b64d(m[1]));
+  else if(/\.json$/i.test(name)||/^\s*\{/.test(txt)) obj=JSON.parse(txt);
+  else throw new Error("Keine Projektdaten gefunden – nur .json oder mit diesem Tool erzeugte .md-Dateien.");
+  if(!obj||typeof obj!=="object"||!obj.p) throw new Error("Keine Cross-Industry-Projektdatei.");
+  S=normalize(obj); S.step=7; save(); render(); window.scrollTo(0,0); flash("Projekt geladen ✓");
+}
+document.getElementById("loadfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload=()=>{ try{ loadText(String(rd.result),f.name); }catch(err){ flash("Datei konnte nicht gelesen werden: "+(err.message||"unbekanntes Format")); } };
+  rd.readAsText(f); e.target.value="";
+});
+document.getElementById("savejson").addEventListener("click",async()=>{
+  const ok=await saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json");
+  flash(ok?"Projekt gespeichert ✓":"Speichern nicht möglich – nutze das .md, es enthält die Daten auch.");
+});
+
+/* ===================== Beispiel (aus dem Kurs: Mensa-Kasse) ===================== */
+const EXAMPLE={
+  p:{name:"Wartezeit an der Mensakasse",team:"Gruppe 3",date:"2026-12-13",branche:"Hochschulgastronomie",typ:"kmu",
+     problem:"In der Mittagszeit (11:45–13:15) stehen Studierende im Schnitt 12 Minuten an der Kasse. Viele brechen ab oder essen außerhalb. Engpass: Bezahlen und Rückfragen zu Preisen und Allergenen an nur drei Kassen."},
+  a:{funktion:"Durchsatz eines Bezahlprozesses unter Spitzenlast erhöhen",beduerfnis:"In der kurzen Pause sicher, schnell und ohne Stress an ein passendes Essen kommen.",
+     konflikte:"schnell UND fehlerarm · günstig UND verständlich für Erstnutzer · Spitzenlast ohne zusätzliches Personal",
+     abstrakt:"Wie können wir viele Nutzer in kurzen Spitzenzeiten schnell, fehlerarm und verständlich durch einen Auswahl- und Bezahlprozess führen, ohne zusätzliches Personal einzusetzen?"},
+  s:{strat:{funktion:true,extrem:true,ki:true,experte:true},notes:{funktion:"Wer verarbeitet viele Vorgänge in kurzer Zeit? Flughafen, Freizeitpark, Boxenstopp",extrem:"Formel-1-Boxenstopp: extreme Zeitnot, perfekt getaktete Abläufe",ki:"Prompt 1 genutzt, 8 Vorschläge, 4 übernommen",experte:"Gespräch mit Lehrstuhl Operations Research vereinbart"},terms:"queue throughput peak demand self-service"},
+  br:[{name:"Luftfahrt",loesung:"Online- und Self-Check-in: Vorgang vorab erledigen, am Flughafen nur noch Bag-Drop",dist:"mittel",quelle:"Lufthansa / Self-Service-Kioske"},
+      {name:"Freizeitparks",loesung:"Virtuelle Warteschlange mit Zeitfenster (Fastpass-Prinzip): Reservieren statt Anstehen",dist:"mittel",quelle:"Disney Lightning Lane"},
+      {name:"Formel 1",loesung:"Boxenstopp: parallele, vorbereitete Arbeitsschritte, klare Rollen",dist:"hoch",quelle:"Fachartikel Pit-Stop-Prozess"},
+      {name:"Systemgastronomie",loesung:"Bestellterminals mit Bild-Menü und Kartenzahlung",dist:"niedrig",quelle:"Fast-Food-Ketten"}],
+  w:{struk:30,neu:20,dist:15,anp:15,ip:10,biz:10},
+  ideas:[{t:"Vorbestellung per App mit Abholzeitfenster",b:"Freizeitparks",s:{struk:"5",neu:"4",dist:"4",anp:"3",ip:"4",biz:"4"}},
+         {t:"Self-Check-out-Terminals mit Bild-Menü",b:"Systemgastronomie",s:{struk:"4",neu:"2",dist:"5",anp:"4",ip:"5",biz:"3"}},
+         {t:"Vorab-Bezahlen, an der Ausgabe nur noch scannen",b:"Luftfahrt",s:{struk:"4",neu:"3",dist:"4",anp:"3",ip:"4",biz:"4"}},
+         {t:"Parallelisierte Ausgabe-Stationen mit festen Rollen",b:"Formel 1",s:{struk:"2",neu:"4",dist:"2",anp:"2",ip:"5",biz:"2"}}],
+  top:"auto",
+  ad:{uebernommen:"Prinzip „Reservieren statt Anstehen“: Zeitfenster vorab buchen, Bezahlung vorab, Abholung ohne Wartezeit an eigener Theke.",
+      dims:{kunde:"Studierende entscheiden spontan – Zeitfenster kurzfristig (15 min vorher) buchbar machen, nicht Tage vorher.",technik:"Anbindung an bestehendes Kassensystem und Mensakarte; kein eigener App-Store-Auftritt, sondern Web-App.",kosten:"Lizenz Bestellsystem + eine Abholtheke; kein zusätzliches Personal in der Spitze.",gm:"Keine Zusatzgebühr; Nutzen über höheren Durchsatz und weniger Abbrecher."},
+      ip:"Standardlösungen am Markt verfügbar, keine eigenen Schutzrechte nötig.",reg:"DSGVO: Bestelldaten minimieren, Allergenkennzeichnung muss auch digital vollständig sein.",
+      risks:{ober:{v:"ok",m:"Funktion identisch: Spitzenlast durch zeitliche Entzerrung glätten"},distanz:{v:"ok",m:""},nih:{v:"offen",m:"Kassenpersonal früh einbinden, Pilot gemeinsam auswerten"},ipreg:{v:"ok",m:""},kosten:{v:"offen",m:"Pilot mit Mietlösung statt Kauf"},theatre:{v:"ok",m:"Budget und Verantwortliche im Studierendenwerk benannt"}}},
+  pi:{idee:"4 Wochen Vorbestellung für ein Gericht pro Tag an einer separaten Abholtheke in der Hauptmensa.",
+      partner:[{name:"Studierendenwerk – IT",rolle:"Intern",beitrag:"Kassenanbindung, Mensakarte"},{name:"Lehrstuhl Operations Research",rolle:"Hochschule / Institut",beitrag:"Warteschlangenmodell, Auswertung"},{name:"Anbieter Bestellsystem",rolle:"Start-up",beitrag:"Mietlösung für den Pilot"}],
+      metrik:"Mittlere Wartezeit an der Kasse 11:45–13:15",ziel:"−30 % gegenüber Ausgangswert (12 min)",stop:"< 10 % Verbesserung nach 4 Wochen oder < 5 % Nutzung",scale:"Ziel erreicht und Nutzung > 15 % der Essen",
+      plan:[{w:"Woche 1",a:"Ausgangswert messen, Gespräch mit Lehrstuhl OR, Anbieter auswählen",who:"Team"},{w:"Woche 2",a:"Web-App für ein Gericht einrichten, Abholtheke vorbereiten",who:"IT"},{w:"Woche 3",a:"Pilotbetrieb, tägliche Wartezeitmessung",who:"Team + Mensa"},{w:"Woche 4",a:"Auswertung gegen Zielwert, Entscheidung Stop / Pivot / Scale",who:"Leitung"}],review:"2027-01-29"}
+};
+
+/* ===================== PDF-Export (jsPDF, wird bei Bedarf geladen) ===================== */
+const PDF_LIBS=["https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"];
+function pdfLoadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Bibliothek nicht ladbar: "+src));document.head.appendChild(s);});}
+async function pdfLibs(){ if(!(window.jspdf&&window.jspdf.jsPDF)) await pdfLoadScript(PDF_LIBS[0]); const probe=new window.jspdf.jsPDF(); if(typeof probe.autoTable!=="function") await pdfLoadScript(PDF_LIBS[1]); return window.jspdf.jsPDF; }
+// Standardschriften können nur Windows-1252 – alles andere ersetzen
+const PDF_MAP={"✅ ":"","❌ ":"","⏳ ":"","🔴 ":"","🟡 ":"","🟢 ":"","✅":"ja","❌":"nein","⏳":"offen","★":"*","→":"->","←":"<-","↔":"<->","≥":">=","≤":"<=","≈":"~","✓":"ok","✗":"x","₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"," ":" ","↑":"^","↓":"v","−":"-"};
+const PDF_CP1252="€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+function pdfSafe(t){ let s=String(t??""); for(const [k,v] of Object.entries(PDF_MAP)) s=s.split(k).join(v); return [...s].map(c=>c.charCodeAt(0)<=255||PDF_CP1252.includes(c)?c:"?").join(""); }
+function pdfInline(t){ return pdfSafe(String(t).replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/<br\s*\/?>/g,"\n").replace(/\\\|/g,"|").replace(/`([^`]+)`/g,"$1")); }
+function pdfCells(line){ return line.trim().replace(/^\|/,"").replace(/\|$/,"").split(/(?<!\\)\|/).map(c=>pdfInline(c.trim()).replace(/\*\*(.+?)\*\*/g,"$1")); }
+// Markdown -> PDF. opts: {title, doc (vorhandenes Dokument, dann neue Hochformat-Seite), skipMermaid}
+function pdfFromMd(jsPDF,md,opts={}){
+  const M=18, W=210, H=297, CW=W-2*M, BOTTOM=H-M-6;
+  let doc=opts.doc; if(doc){ doc.addPage("a4","portrait"); } else doc=new jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+  let y=M;
+  const ensure=h=>{ if(y+h>BOTTOM){ doc.addPage("a4","portrait"); y=M; } };
+  const rich=(text,{size=10,x=M,width=CW,lh=1.32,color=[29,31,34],italic=false,boldAll=false}={})=>{
+    doc.setFontSize(size); doc.setTextColor(...color);
+    const segs=[]; String(text).split(/(\*\*[^*]+\*\*)/).forEach(p=>{ if(!p) return; const b=/^\*\*.*\*\*$/.test(p); (b?p.slice(2,-2):p).split(/(\s+)/).forEach(w=>{ if(w) segs.push({w,b:b||boldAll}); }); });
+    const style=b=>italic?(b?"bolditalic":"italic"):(b?"bold":"normal");
+    const lineH=size*0.3528*lh; let lines=[[]], cur=0;
+    segs.forEach(s=>{ doc.setFont("helvetica",style(s.b)); if(/^\s+$/.test(s.w)){ if(lines.at(-1).length){ lines.at(-1).push({...s,w:" "}); cur+=doc.getTextWidth(" "); } return; }
+      const wd=doc.getTextWidth(s.w); if(cur+wd>width&&lines.at(-1).length){ const L=lines.at(-1); while(L.length&&L.at(-1).w===" ") L.pop(); lines.push([]); cur=0; } lines.at(-1).push(s); cur+=wd; });
+    lines.forEach(L=>{ ensure(lineH); let xx=x; L.forEach(s=>{ doc.setFont("helvetica",style(s.b)); doc.text(s.w,xx,y+size*0.3528); xx+=doc.getTextWidth(s.w); }); y+=lineH; });
+  };
+  const lines=String(md).split("\n"); let i=0, inCode=false, codeLang="", para=[];
+  const flush=()=>{ if(para.length){ rich(pdfInline(para.join(" ")).replace(/^\*(?!\*)(.*)\*$/,"$1")); y+=1.8; para=[]; } };
+  while(i<lines.length){ const raw=lines[i]; const t=raw.trim();
+    if(inCode){ if(t.startsWith("```")){ inCode=false; y+=2; } else if(!(codeLang==="mermaid"&&opts.skipMermaid!==false)){ ensure(4); doc.setFont("courier","normal"); doc.setFontSize(8.5); doc.setTextColor(60); doc.text(pdfSafe(raw),M+2,y+3); y+=3.8; } i++; continue; }
+    if(t.startsWith("```")){ flush(); inCode=true; codeLang=t.slice(3).trim(); i++; continue; }
+    if(t.startsWith("<!--")){ flush(); i++; continue; }
+    if(!t){ flush(); i++; continue; }
+    if(/^#{1,3}\s/.test(t)){ flush(); const lvl=t.match(/^#+/)[0].length, txt=pdfInline(t.replace(/^#+\s*/,""));
+      const size=[0,17,13.5,11.5][lvl]; y+=lvl===1?0:3; ensure(size*0.5+8);
+      rich(txt,{size,boldAll:true,color:lvl===1?[20,20,20]:[31,95,139]});
+      if(lvl<=2){ doc.setDrawColor(lvl===1?120:200); doc.setLineWidth(lvl===1?0.5:0.25); doc.line(M,y+0.5,W-M,y+0.5); y+=3; } else y+=1; i++; continue; }
+    if(/^---+$/.test(t)){ flush(); ensure(5); doc.setDrawColor(200); doc.setLineWidth(0.2); doc.line(M,y+2,W-M,y+2); y+=5; i++; continue; }
+    if(t.startsWith("|")){ flush(); const rows=[]; while(i<lines.length&&lines[i].trim().startsWith("|")){ if(!/^\|\s*:?-{2,}/.test(lines[i].trim())) rows.push(pdfCells(lines[i])); i++; }
+      const head=rows.shift()||[]; const noHead=head.every(c=>!c); ensure(12);
+      doc.autoTable({startY:y,head:noHead?undefined:[head],body:rows,margin:{left:M,right:M},theme:"grid",
+        styles:{font:"helvetica",fontSize:8.6,cellPadding:1.6,textColor:[29,31,34],lineColor:[210,210,205],lineWidth:0.15,overflow:"linebreak"},
+        headStyles:{fillColor:[31,95,139],textColor:255,fontStyle:"bold"},columnStyles:noHead?{0:{fontStyle:"bold",cellWidth:48}}:{} ,
+        didDrawPage:()=>{}});
+      y=doc.lastAutoTable.finalY+4; continue; }
+    if(/^[-*]\s+/.test(t)){ flush(); while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i])){ const lt=lines[i].replace(/^\s*[-*]\s+/,""); const ind=/^\s{2,}/.test(lines[i])?5:0; ensure(5);
+        doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(29,31,34); doc.text("•",M+1+ind,y+3.5); rich(pdfInline(lt),{x:M+5+ind,width:CW-5-ind}); y+=0.6; i++; } y+=1.6; continue; }
+    if(/^\d+\.\s+/.test(t)){ flush(); while(i<lines.length&&/^\d+\.\s+/.test(lines[i].trim())){ const m=lines[i].trim().match(/^(\d+)\.\s+(.*)$/); ensure(5); doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(29,31,34); doc.text(m[1]+".",M+1,y+3.5); rich(pdfInline(m[2]),{x:M+6,width:CW-6}); y+=0.6; i++; } y+=1.6; continue; }
+    if(t.startsWith(">")){ flush(); const y0=y; rich(pdfInline(t.replace(/^>\s*/,"")),{x:M+4,width:CW-4,italic:true,color:[70,70,70]}); doc.setDrawColor(31,95,139); doc.setLineWidth(0.8); doc.line(M+1,y0+0.5,M+1,y-0.5); y+=2; i++; continue; }
+    para.push(t); i++; }
+  flush();
+  return {doc,get y(){return y;},set y(v){y=v;},ensure,M,CW};
+}
+function pdfFooter(doc,title,from=1){ const n=doc.getNumberOfPages(); for(let p=from;p<=n;p++){ doc.setPage(p); const w=doc.internal.pageSize.getWidth(), h=doc.internal.pageSize.getHeight();
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(pdfSafe(title||""),12,h-6); doc.text(`Seite ${p} von ${n}`,w-12,h-6,{align:"right"}); } }
+// SVG-String -> PNG-DataURL (für Diagramme im PDF)
+function pdfSvgToPng(svg,w,h,scale=2.5,fmt="png"){ return new Promise((res,rej)=>{ const img=new Image(); const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  img.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(h*scale); const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(fmt==="jpeg"?c.toDataURL("image/jpeg",0.9):c.toDataURL("image/png")); }catch(e){rej(e);} };
+  img.onerror=()=>rej(new Error("SVG")); img.src=url; }); }
+
+async function makePdf(){ toast("PDF wird erstellt …");
+  try{
+    const J=await pdfLibs();
+    const doc=new J({unit:"mm",format:"a4",orientation:"landscape",compress:true});
+    const png=await pdfSvgToPng(canvasSvg(),1123,794,2.2);
+    doc.addImage(png,"PNG",0,0,297,210,undefined,"FAST");
+    const r=pdfFromMd(J,buildMd(),{doc});
+    // Diagramme
+    r.doc.addPage("a4","portrait"); r.y=r.M;
+    doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.setTextColor(20); doc.text("Auswertung",r.M,r.y+6); r.y+=9; doc.setDrawColor(120); doc.setLineWidth(0.5); doc.line(r.M,r.y,210-r.M,r.y); r.y+=6;
+    for(const [title,svgStr] of [["Kognitive Distanz vs. Transfer-Fit",chartSweet()],["Ranking Transfer-Fit",chartRank()]]){
+      const vb=svgStr.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); const w=+vb[1], h=+vb[2];
+      const svg=pdfVar(svgStr).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+      const img=await pdfSvgToPng(svg,w,h,2.4); const ih=r.CW*h/w;
+      r.ensure(ih+12);
+      doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(31,95,139); doc.text(pdfSafe(title),r.M,r.y+4); r.y+=7;
+      doc.addImage(img,"PNG",r.M,r.y,r.CW,ih,undefined,"FAST"); r.y+=ih+8;
+    }
+    pdfFooter(doc,`Cross-Industry Innovation · ${S.p.name||"Projekt"}`,2);
+    const ok=await saveFile(fileName("pdf"),doc.output("blob"),"application/pdf"); toast(ok?"PDF gespeichert ✓":"Speichern abgebrochen.");
+  }catch(e){ toast("PDF nicht möglich: "+e.message); }
+}
+const PDF_LIGHT={"bg":"#f6f5f1","card":"#ffffff","ink":"#1d1f22","muted":"#6b6f76","line":"#e2e0da","accent":"#1f5f8b","accent-soft":"#e6eff6"};
+const pdfVar=s=>String(s).replace(/var\(--([a-z0-9-]+)\)/g,(_,k)=>PDF_LIGHT[k]||"#888888");
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maturitätsprofil Open Innovation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f22; --muted:#6b6f76; --line:#e2e0da;
+    --accent:#1f5f8b; --accent-soft:#e6eff6; --go:#2e7d4f; --hold:#b7791f; --kill:#b23b3b; --soll:#6b4fa0; --soll-soft:#efeaf7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16181b; --card:#1f2226; --ink:#ececec; --muted:#9aa0a8; --line:#33373d; --accent:#6aa9d6; --accent-soft:#1f3242; --soll:#a98bd8; --soll-soft:#2a2438; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  header h1{font-size:24px;margin:0 0 4px;font-weight:600}
+  header p{margin:0;color:var(--muted)}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 16px}
+  .steps button{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:6px 12px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+  .steps button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .steps button.done{color:var(--ink)}
+  .steps .ph{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+  .card h2{font-size:18px;margin:0 0 4px;font-weight:600}
+  .card h3{font-size:15px;margin:18px 0 4px;font-weight:600}
+  .card .hint{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  label{display:block;font-weight:500;font-size:13.5px;margin:12px 0 4px}
+  label .small{font-weight:400}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+  select option{color:#000}
+  textarea{min-height:70px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:500;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+  td input,td textarea{padding:6px 8px}
+  td textarea{min-height:38px}
+  .scroll{overflow-x:auto}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+  .seg label{margin:0;padding:5px 11px;font-weight:400;cursor:pointer;font-size:13px;border-right:1px solid var(--line)}
+  .seg label:last-child{border-right:0}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:600}
+  .seg label:has(input:checked){background:var(--accent-soft)}
+  .seg.soll label:has(input:checked){background:var(--soll-soft)}
+  .stageinfo{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:14px;margin-top:12px}
+  .stageinfo ul{margin:6px 0 0;padding-left:18px}
+  .hints{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .hints div{font-size:13.5px;padding:8px 12px;border-radius:8px;border-left:3px solid var(--muted);background:var(--bg)}
+  .hints .warn{border-left-color:var(--hold)}
+  .hints .ok{border-left-color:var(--go)}
+  .hints .info{border-left-color:var(--accent)}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;font:inherit;font-weight:500;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn.on{background:var(--soll);border-color:var(--soll);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+  pre{white-space:pre-wrap;font:13px/1.5 "IBM Plex Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:520px;overflow:auto}
+  .row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .toast{color:var(--go);font-size:13.5px;align-self:center}
+  .small{font-size:12.5px;color:var(--muted)}
+  .addrow{margin-top:8px;font-size:13px;padding:5px 10px}
+  .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+  details summary{cursor:pointer;color:var(--accent);font-size:13.5px;margin:6px 0}
+  /* Kriterien */
+  .dimhead{display:flex;align-items:baseline;gap:10px;margin:22px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .dimhead h3{margin:0}
+  .dimq{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
+  .crit{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .crit.editing{border-style:dashed}
+  .crit .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .crit .name{font-weight:600}
+  .crit .en{font-size:12px;color:var(--muted);font-style:italic;margin-left:6px}
+  .badge{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--muted);margin-left:6px;font-weight:400;vertical-align:1px}
+  .badge.ed{border-color:var(--soll);color:var(--soll)}
+  .rate{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .rate .lbl{font-size:12.5px;color:var(--muted);margin-right:6px;font-weight:500}
+  .ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+  @media(max-width:640px){.ladder{grid-template-columns:1fr}}
+  .lv{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;line-height:1.35;position:relative}
+  .lv b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);display:block}
+  .lv.ist{background:var(--accent-soft);border-color:var(--accent)}
+  .lv.soll{outline:2px dashed var(--soll);outline-offset:-2px}
+  .lv textarea{min-height:58px;font-size:12.5px;padding:5px 6px;margin-top:2px}
+  .editbar{background:var(--soll-soft);border:1px dashed var(--soll);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13.5px}
+  .chartbox{background:var(--card);overflow:auto}
+  svg.chart{width:100%;height:auto;display:block;font-family:Arial,Helvetica,sans-serif}
+  svg.radar{max-width:760px;margin:0 auto}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+  .legend span::before{content:"";display:inline-block;width:18px;height:0;border-top:2.5px solid currentColor;margin-right:6px;vertical-align:3px}
+  .legend .l-ist{color:var(--accent)} .legend .l-soll{color:var(--soll)} .legend .l-soll::before{border-top-style:dashed}
+  .legend .l-low{color:var(--kill)} .legend .l-high{color:var(--go)} .legend .l-low::before,.legend .l-high::before{border-top-style:dotted}
+  .gapcell{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+  td.chk{text-align:center} td.chk input{width:auto}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr}}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid var(--c)}
+  .kpi .t{font-size:13px;font-weight:600}
+  .kpi .v{font-family:"IBM Plex Mono",monospace;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Maturitätsprofil Open Innovation</h1>
+    <p>Nach dem Open-Innovation-Maturity-Tool (CIM Modul 2, Einheit 4, Prof. Dr. Ellen Enkel): drei Elemente, 21 Kriterien, fünf Reifegrade – Ist und Soll einschätzen, Profil mit „wenig reif“ und „reif“ vergleichen, relevante Lücken festhalten.</p>
+    <div class="row-actions" style="margin-top:14px">
+      <label class="btn ghost" style="margin:0;font-weight:500">Laden (.md / .json)<input type="file" id="loadfile" accept=".md,.json,text/markdown,application/json" style="display:none"></label>
+      <button class="btn ghost" id="savejson">Speichern (.json)</button>
+      <button class="btn ghost" id="example">Beispiel laden</button>
+      <button class="btn ghost" id="editmode">Texte bearbeiten</button>
+      <span class="toast" id="gtoast"></span>
+    </div>
+  </header>
+
+  <div class="steps" id="steps"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+/* ===================== Inhalte (Kurs: Modul 2, Einheit 4, Folien 44–47, 65, 66) ===================== */
+const EL_COLORS=["#1f5f8b","#17918a","#c97a12"];
+const EL_NAMES=["Klima für Innovation","Partnerschaftsfähigkeiten","Interne Prozesse"];
+const GENERIC=[
+  "Nicht vorhanden – spielt keine Rolle",
+  "Informell oder vereinzelt – hängt an einzelnen Personen",
+  "Teilweise etabliert – in Teilen der Organisation geregelt",
+  "Systematisch etabliert – aktiv gefördert und gesteuert",
+  "Gelebt und weiterentwickelt – Vorbild, wird gemessen und verbessert"
+];
+// Leitfragen je Dimension (Folie 47; Training & Education: eigene Ergänzung)
+const DIMQ={
+  "Leadership":["Strategie: Ist OI in der Strategie verankert?","Folie 47"],
+  "Incentives":["Anreize: Gibt es Ziele und Bewertung für OI?","Folie 47"],
+  "Mindset":["Mindset: Suchen Mitarbeitende aktiv extern?","Folie 47"],
+  "Reputation":["Zusammenarbeit: intensiv, standardisiert, bewertet?","Folie 47"],
+  "Partnerauswahl":["Auswahl: Gibt es einen Partnerauswahlprozess?","Folie 47"],
+  "Training & Education":["Werden Mitarbeitende für Partnering geschult?","eigene Ergänzung"],
+  "Zentrale Koordination":["Koordination: Gibt es zentrale Unterstützung?","Folie 47"],
+  "Ressourcen":["Ressourcen: Budget, Räume, Verrechnung?","Folie 47"],
+  "Wissensmanagement":["Wissen: Wird externes Wissen absorbiert?","Folie 47"],
+  "Legal & IP":["Recht und IP: Klare Regeln und Haltung?","Folie 47"]
+};
+// Reifegrad-Leitern aus Folie 65
+const LADDERS={
+  k1:["OI wird in der Strategie nicht erwähnt","OI wird vom Management verbal unterstützt","OI ist in die Unternehmensstrategie integriert","OI-Strategie wird vom Management erklärt und gefördert","OI-Strategie wird vom Management vorgelebt"],
+  k4:["Keine Bewertung anhand von OI-Aktivitäten","Informelle Bewertung von OI-Initiativen","Bewertung teils an OI-Strategie und Zielen orientiert","Champions werden nach Zielen belohnt","OI-basierte Bewertung für alle, je Standort spezifiziert"]
+};
+// [id, Element, Dimension, Kriterium (Folie 66), Original (Folie 45), wenig reif (Diary Com.), reif (Nokia)]
+const BASE=[
+  ["k1",0,"Leadership","Klare Strategie","Clear strategy",2,4],
+  ["k2",0,"Leadership","Erfolgsgeschichten","Communication of success stories",1,4],
+  ["k3",0,"Incentives","Klare Ziele","Clear targets",1,3],
+  ["k4",0,"Incentives","Bewertung","Assessment",2,3],
+  ["k5",0,"Mindset","Eigeninitiative","Initiative taking",3,2],
+  ["k6",0,"Mindset","Externes Screening","Screening",3,4],
+  ["p1",1,"Reputation","Intensität","Intensity of collaboration",3,4],
+  ["p2",1,"Reputation","Standardisierung","Standardization",1,4],
+  ["p3",1,"Reputation","Partnerzufriedenheit","Partner satisfaction",4,4],
+  ["p4",1,"Partnerauswahl","Vielfalt","Diversity of collaboration",2,3],
+  ["p5",1,"Partnerauswahl","Netzwerkaufbau","Network building",2,4],
+  ["p6",1,"Partnerauswahl","Auswahlprozess","Selection process",2,4],
+  ["p7",1,"Training & Education","Partnering","Partnering",2,4],
+  ["i1",2,"Zentrale Koordination","Informationsbeschaffung","Information gathering",2,2],
+  ["i2",2,"Zentrale Koordination","Kommunikation","Communication",1,4],
+  ["i3",2,"Ressourcen","Innovationsräume","Innovation facilities",2,4],
+  ["i4",2,"Ressourcen","Verrechnung","Transaction currency",3,3],
+  ["i5",2,"Wissensmanagement","Teilen","Knowledge sharing",3,3],
+  ["i6",2,"Wissensmanagement","Absorption","Knowledge absorption",2,3],
+  ["i7",2,"Wissensmanagement","Monitoring","Monitoring results",3,3],
+  ["i8",2,"Legal & IP","Haltung","Attitude Legal & IP system",2,5]
+];
+const ORIG=Object.fromEntries(BASE.map(([id,el,dim,t,en,lo,hi])=>[id,{id,el,dim,t,en,lo,hi,q:DIMQ[dim][0],qsrc:DIMQ[dim][1],lv:(LADDERS[id]||GENERIC).slice(),lvsrc:LADDERS[id]?"Folie 65":"allgemeine Skala"}]));
+const REFS={low:{t:"Wenig reif (Diary Com.)",k:"lo",c:"#b23b3b"},high:{t:"Reif (Nokia)",k:"hi",c:"#2e7d4f"}};
+const TYPES=[["","– offen –"],["defender","Defender – selektiv öffnen"],["analyzer","Analyzer – gezielt öffnen"],["prospector","Prospector – breit öffnen"]];
+const SOURCES="Open-Innovation-Maturity-Tool (Lehrstuhl ABWL & Mobilität, Universität Duisburg-Essen); Maturity-Framework Enkel, Chesbrough & Bogers 2022";
+
+/* ===================== Zustand ===================== */
+const KEY="maturitaets-profil-v1";
+const blankScore=()=>({ist:"",soll:"",rel:false,note:"",mass:""});
+const fromOrig=id=>{const o=ORIG[id]; return {id,el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice(),...blankScore()};};
+function fresh(){
+  return {step:0,
+    p:{firma:"",einheit:"",date:new Date().toISOString().slice(0,10),wer:"",typ:"",anlass:"",fazit:""},
+    els:EL_NAMES.slice(), ref:"both",
+    items:BASE.map(b=>fromOrig(b[0]))
+  };
+}
+function normItem(x){
+  const base=ORIG[x&&x.id]?fromOrig(x.id):{id:"c"+Math.random().toString(36).slice(2,9),el:0,dim:"Neue Dimension",t:"Neues Kriterium",en:"",q:"",lv:GENERIC.slice(),...blankScore()};
+  const r=Object.assign(base,x||{});
+  r.el=Math.min(2,Math.max(0,+r.el||0));
+  r.lv=Array.from({length:5},(_,i)=>String((Array.isArray(r.lv)?r.lv[i]:"")??""));
+  ["ist","soll"].forEach(k=>{ r[k]=["1","2","3","4","5"].includes(String(r[k]))?String(r[k]):""; });
+  r.rel=!!r.rel; ["t","en","q","dim","note","mass"].forEach(k=>r[k]=String(r[k]??""));
+  return r;
+}
+function normalize(o){
+  const f=fresh(), r=Object.assign(f,o||{});
+  r.p=Object.assign(fresh().p,r.p||{});
+  r.els=Array.isArray(r.els)&&r.els.length===3?r.els.map((x,i)=>String(x||EL_NAMES[i])):EL_NAMES.slice();
+  r.items=Array.isArray(r.items)&&r.items.length?r.items.map(normItem):fresh().items;
+  r.ref=["none","low","high","both"].includes(r.ref)?r.ref:"both";
+  r.step=Math.min(Math.max(+r.step||0,0),5);
+  return r;
+}
+let S, EDIT=false;
+try{ S=normalize(JSON.parse(localStorage.getItem(KEY))); }catch(e){ S=fresh(); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+
+/* ===================== Helfer ===================== */
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const xe=esc;
+const mdc=s=>String(s??"").replace(/\|/g,"\\|").replace(/\n+/g,"<br>");
+const has=s=>String(s??"").trim().length>0;
+function getPath(p){ return p.split(".").reduce((o,k)=>o==null?undefined:o[k],S); }
+function setPath(p,v){ const ks=p.split("."); let o=S; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null) o[ks[i]]={}; o=o[ks[i]]; } o[ks.at(-1)]=v; }
+const inp=(p,ph="",type="text",extra="")=>`<input type="${type}" data-k="${p}" value="${esc(getPath(p))}" placeholder="${esc(ph)}" ${extra}>`;
+const ta=(p,ph="",extra="")=>`<textarea data-k="${p}" placeholder="${esc(ph)}" ${extra}>${esc(getPath(p))}</textarea>`;
+function seg(p,opts,cls=""){ const v=String(getPath(p)??""); return `<span class="seg ${cls}">${opts.map(o=>`<label title="${esc(o[2]||"")}"><input type="radio" name="${p}" data-k="${p}" value="${o[0]}" ${v===o[0]?"checked":""}><span>${o[1]}</span></label>`).join("")}</span>`; }
+function sel(p,opts){ const v=String(getPath(p)??""); return `<select data-k="${p}">${opts.map(([val,t])=>`<option value="${esc(val)}" ${v===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`; }
+const num=v=>v===""||v==null?null:+v;
+const fmt=v=>v===null||isNaN(v)?"–":(Math.round(v*10)/10).toFixed(1).replace(".",",");
+const gap=it=>{const a=num(it.ist),b=num(it.soll); return a===null||b===null?null:b-a;};
+const elColor=i=>EL_COLORS[i]||"#888";
+function dimsOf(el){ const d=[]; S.items.forEach(it=>{ if(it.el===el&&!d.includes(it.dim)) d.push(it.dim); }); return d; }
+function avg(list,k){ const v=list.map(x=>num(x[k])).filter(x=>x!==null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
+function lvText(it,v){ const n=num(v); return n?it.lv[n-1]||"":""; }
+function isEdited(it){ const o=ORIG[it.id]; if(!o) return false; return it.t!==o.t||it.q!==o.q||it.dim!==o.dim||it.en!==o.en||it.lv.some((x,i)=>x!==o.lv[i]); }
+const isGeneric=it=>it.lv.every((x,i)=>x===GENERIC[i]);
+const isCustom=it=>!ORIG[it.id];
+const textsChanged=()=>S.items.some(it=>isCustom(it)||isEdited(it))||S.els.some((x,i)=>x!==EL_NAMES[i])||BASE.some(b=>!S.items.find(it=>it.id===b[0]));
+const typLabel=()=>(TYPES.find(t=>t[0]===S.p.typ)||TYPES[0])[1];
+// Reihenfolge stabil halten: nach Element sortieren, innerhalb Element nach Dimension (Erstauftreten)
+function sortItems(){
+  const out=[]; [0,1,2].forEach(el=>dimsOf(el).forEach(d=>S.items.forEach(it=>{ if(it.el===el&&it.dim===d) out.push(it); })));
+  S.items=out;
+}
+
+/* ===================== Hinweise ===================== */
+function hints(step){
+  const H=[], w=t=>H.push({l:"warn",t}), info=t=>H.push({l:"info",t}), ok=t=>H.push({l:"ok",t});
+  if(step===0){
+    if(!has(S.p.firma)) w("Unternehmen fehlt.");
+    if(!has(S.p.einheit)) w("Bewertete Einheit fehlt – das Tool wird pro Standort, Business Unit oder Team eingesetzt (Folie 44).");
+    if(!S.p.typ) info("Strategietyp offen – er bestimmt, wie weit die Öffnung gehen soll (Folie 37: Defender selektiv, Analyzer gezielt, Prospector breit).");
+  }
+  if(step>=1&&step<=3){
+    const el=step-1, L=S.items.filter(it=>it.el===el);
+    const ni=L.filter(it=>!it.ist).length, ns=L.filter(it=>!it.soll).length;
+    if(ni) w(`${ni} von ${L.length} Kriterien ohne Ist-Stufe.`);
+    if(ns) info(`${ns} von ${L.length} Kriterien ohne Soll-Stufe.`);
+    L.filter(it=>gap(it)!==null&&gap(it)<0).forEach(it=>info(`„${it.t}“: Soll liegt unter Ist – bewusst so gewollt?`));
+    if(!ni&&!ns) ok("Alle Kriterien dieses Elements eingeschätzt.");
+  }
+  if(step===4){
+    const rated=S.items.filter(it=>gap(it)!==null), withGap=rated.filter(it=>gap(it)>0), rel=S.items.filter(it=>it.rel);
+    const miss=S.items.filter(it=>!it.ist||!it.soll).length;
+    if(miss) w(`${miss} Kriterien noch nicht vollständig eingeschätzt (Ist und Soll).`);
+    if(withGap.length&&!rel.length) w("Noch keine Lücke als strategisch relevant markiert. Folie 45: Wo liegen Lücken – und welche sind für unsere Strategie tatsächlich relevant?");
+    rel.filter(it=>gap(it)>0&&!has(it.mass)).forEach(it=>w(`„${it.t}“ ist relevant, aber ohne Maßnahme.`));
+    rel.filter(it=>gap(it)!==null&&gap(it)<=0).forEach(it=>info(`„${it.t}“ ist als relevant markiert, hat aber keine Lücke.`));
+    if(rel.length>6) info(`${rel.length} relevante Lücken – eher auf wenige konzentrieren, die Roadmap hebt den Reifegrad schrittweise (Folie 46).`);
+    if(withGap.some(it=>gap(it)>=3)) info("Lücken von 3 und mehr Stufen: in Etappen planen – jede Stufe braucht Kultur, Prozesse und Partnerfähigkeit (Folie 46).");
+    const as=avg(S.items,"soll");
+    if(S.p.typ==="defender"&&as!==null&&as>=4) info(`Defender mit durchschnittlichem Soll ${fmt(as)}: Folie 37 empfiehlt selektive Öffnung – ist so viel Reife überall nötig?`);
+    if(S.p.typ==="prospector"&&as!==null&&as<3) info(`Prospector mit durchschnittlichem Soll ${fmt(as)}: breite Öffnung braucht meist mehr Reife.`);
+    if(rel.length&&!rel.some(it=>gap(it)>0&&!has(it.mass))) ok("Alle relevanten Lücken haben eine Maßnahme.");
+  }
+  return H;
+}
+const hintsHtml=step=>{const h=hints(step);return h.length?`<div class="hints">${h.map(x=>`<div class="${x.l}">${esc(x.t)}</div>`).join("")}</div>`:"";};
+
+/* ===================== Diagramme ===================== */
+let _mctx;
+function measure(t,font){ if(!_mctx) _mctx=document.createElement("canvas").getContext("2d"); _mctx.font=font; return _mctx.measureText(t).width; }
+function clip(t,maxW,font){ let l=String(t); if(measure(l,font)<=maxW) return l; while(l.length>2&&measure(l+"…",font)>maxW) l=l.slice(0,-1); return l+"…"; }
+function radarSvg(){
+  const L=S.items, N=L.length, W=780, H=540, cx=W/2, cy=H/2, R=205;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/N, pt=(i,v)=>[cx+R*v/5*Math.cos(ang(i)), cy+R*v/5*Math.sin(ang(i))];
+  const F="12px Arial";
+  let s=`<svg class="chart radar" font-family="Arial, Helvetica, sans-serif" viewBox="0 0 ${W} ${H}" role="img" aria-label="Maturitätsprofil">`;
+  for(let v=1;v<=5;v++){ s+=`<polygon points="${L.map((_,i)=>pt(i,v).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="${v===5?1.4:1}"/>`; }
+  L.forEach((_,i)=>{ const [x,y]=pt(i,5); s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`; });
+  for(let v=1;v<=5;v++){ const [x,y]=pt(0,v); s+=`<text x="${x-5}" y="${y+4}" font-size="10.5" text-anchor="end" fill="var(--muted)">${v}</text>`; }
+  // Element-Bänder
+  const step=2*Math.PI/N, rb=R+9; let i0=0;
+  for(let i=1;i<=N;i++){ if(i===N||L[i].el!==L[i0].el){
+      const a0=ang(i0)-step/2+0.012, a1=ang(i-1)+step/2-0.012, large=(a1-a0)>Math.PI?1:0;
+      s+=`<path d="M${cx+rb*Math.cos(a0)} ${cy+rb*Math.sin(a0)} A ${rb} ${rb} 0 ${large} 1 ${cx+rb*Math.cos(a1)} ${cy+rb*Math.sin(a1)}" fill="none" stroke="${elColor(L[i0].el)}" stroke-width="5"/>`;
+      i0=i; } }
+  const poly=(k,col,dash,fill,width,src)=>{ const P=L.map((it,i)=>{ const v=src?src(it):num(it[k]); return v===null||v===undefined?null:pt(i,v); });
+    if(P.filter(Boolean).length<2) return "";
+    const pts=P.map((p,i)=>p||pt(i,0));
+    let o=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${fill}" stroke="${col}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linejoin="round"/>`;
+    P.forEach(p=>{ if(p) o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${width>2?3.2:2.4}" fill="${col}"/>`; });
+    return o; };
+  if(S.ref==="low"||S.ref==="both") s+=poly(null,REFS.low.c,"2 4","none",1.6,it=>ORIG[it.id]?ORIG[it.id].lo:null);
+  if(S.ref==="high"||S.ref==="both") s+=poly(null,REFS.high.c,"2 4","none",1.6,it=>ORIG[it.id]?ORIG[it.id].hi:null);
+  s+=poly("soll","var(--soll)","7 4","none",2,null);
+  s+=poly("ist","var(--accent)","","var(--accent)\" fill-opacity=\".12",2.6,null);
+  // Beschriftung
+  L.forEach((it,i)=>{ const a=ang(i), c=Math.cos(a), sn=Math.sin(a), rr=R+22, x=cx+rr*c, y=cy+rr*sn+4+(sn>0.9?8:sn<-0.9?-4:0);
+    const anchor=c>0.06?"start":c<-0.06?"end":"middle";
+    const maxW=anchor==="middle"?150:Math.max(70,(anchor==="start"?W-x-4:x-4));
+    const ga=gap(it), mark=it.rel?" ●":"";
+    s+=`<text x="${x}" y="${y}" font-size="12" text-anchor="${anchor}" fill="${it.rel?"var(--ink)":"var(--muted)"}" ${it.rel?'font-weight="bold"':""}>${xe(clip(it.t+mark,maxW,it.rel?"bold "+F:F))}<title>${xe(it.dim+" · "+it.t+(ga!==null?" · Lücke "+ga:""))}</title></text>`; });
+  s+=`</svg>`;
+  return s;
+}
+function legendHtml(){
+  return `<div class="legend"><span class="l-ist">Ist</span><span class="l-soll">Soll</span>${S.ref==="low"||S.ref==="both"?`<span class="l-low">${REFS.low.t}</span>`:""}${S.ref==="high"||S.ref==="both"?`<span class="l-high">${REFS.high.t}</span>`:""}${S.els.map((e,i)=>`<b style="color:${elColor(i)};font-weight:500">■ ${esc(e)}</b>`).join("")}</div>`;
+}
+function dimRows(){ const r=[]; [0,1,2].forEach(el=>dimsOf(el).forEach(d=>{ const L=S.items.filter(it=>it.el===el&&it.dim===d); r.push({el,d,ist:avg(L,"ist"),soll:avg(L,"soll"),n:L.length}); })); return r; }
+function barsSvg(){
+  const rows=dimRows(), W=700, rowH=28, Lw=190, Rw=70, T=8, H=T+rows.length*rowH+30, pw=W-Lw-Rw, xv=v=>Lw+pw*v/5;
+  let s=`<svg class="chart" font-family="Arial, Helvetica, sans-serif" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ist und Soll je Dimension">`;
+  for(let v=0;v<=5;v++){ s+=`<line x1="${xv(v)}" y1="${T}" x2="${xv(v)}" y2="${H-24}" stroke="var(--line)"/><text x="${xv(v)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--muted)">${v}</text>`; }
+  rows.forEach((r,k)=>{ const y=T+k*rowH;
+    s+=`<rect x="${Lw-14}" y="${y+7}" width="5" height="14" fill="${elColor(r.el)}"/>`;
+    s+=`<text x="${Lw-20}" y="${y+18}" font-size="12" text-anchor="end" fill="var(--ink)">${xe(clip(r.d,Lw-30,"12px Arial"))}</text>`;
+    if(r.ist!==null) s+=`<rect x="${Lw}" y="${y+6}" width="${Math.max(1,pw*r.ist/5)}" height="16" fill="var(--accent)" opacity=".85"/>`;
+    if(r.soll!==null) s+=`<line x1="${xv(r.soll)}" y1="${y+2}" x2="${xv(r.soll)}" y2="${y+26}" stroke="var(--soll)" stroke-width="3"/>`;
+    const g=r.ist!==null&&r.soll!==null?r.soll-r.ist:null;
+    s+=`<text x="${W-Rw+8}" y="${y+18}" font-size="11.5" fill="var(--ink)" font-family="'Courier New', monospace">${fmt(r.ist)}→${fmt(r.soll)}</text>`;
+    if(g!==null&&g>0) s+=`<title>Lücke ${fmt(g)}</title>`; });
+  s+=`</svg>`;
+  return s;
+}
+
+/* ===================== Markdown ===================== */
+function buildMd(){
+  const p=S.p, L=[];
+  L.push(`# Maturitätsprofil Open Innovation: ${p.einheit||p.firma||"Einheit"}`,"");
+  L.push("| | |","|---|---|",`| **Unternehmen** | ${mdc(p.firma)||"–"} |`,`| **Einheit** | ${mdc(p.einheit)||"–"} |`,`| **Datum** | ${p.date||"–"} |`,`| **Eingeschätzt von** | ${mdc(p.wer)||"–"} |`,`| **Strategietyp (Ziel)** | ${typLabel()} |`);
+  if(has(p.anlass)) L.push(`| **Anlass / Ziel** | ${mdc(p.anlass)} |`);
+  L.push("");
+  L.push("## Profil je Element","","| Element | Ist Ø | Soll Ø | Lücke Ø | Wenig reif Ø | Reif Ø |","|---|---:|---:|---:|---:|---:|");
+  [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el), O=X.filter(it=>ORIG[it.id]);
+    const ai=avg(X,"ist"), as=avg(X,"soll");
+    const lo=O.length?O.reduce((a,it)=>a+ORIG[it.id].lo,0)/O.length:null, hi=O.length?O.reduce((a,it)=>a+ORIG[it.id].hi,0)/O.length:null;
+    L.push(`| ${mdc(S.els[el])} | ${fmt(ai)} | ${fmt(as)} | ${ai!==null&&as!==null?fmt(as-ai):"–"} | ${fmt(lo)} | ${fmt(hi)} |`); });
+  const ai=avg(S.items,"ist"), as=avg(S.items,"soll");
+  L.push(`| **Gesamt** | **${fmt(ai)}** | **${fmt(as)}** | **${ai!==null&&as!==null?fmt(as-ai):"–"}** | | |`,"");
+  L.push("## Einschätzung je Kriterium","");
+  [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el); if(!X.length) return;
+    L.push(`### ${S.els[el]}`,"","| Dimension | Kriterium | Ist → Soll | Lücke | Rel. | Ist-Stufe | Begründung |","|---|---|---|---:|:---:|---|---|");
+    X.forEach(it=>{ const g=gap(it); L.push(`| ${mdc(it.dim)} | ${mdc(it.t)} | ${it.ist||"–"} → ${it.soll||"–"} | ${g===null?"–":g>0?"+"+g:g} | ${it.rel?"✅":""} | ${mdc(lvText(it,it.ist))||"–"} | ${mdc(it.note)||"–"} |`); });
+    L.push(""); });
+  const rel=S.items.filter(it=>it.rel).sort((a,b)=>(gap(b)??-9)-(gap(a)??-9));
+  L.push("## Strategisch relevante Lücken und Maßnahmen","");
+  if(rel.length){ L.push("| Kriterium | Ist → Soll | Ziel-Stufe | Maßnahme |","|---|---|---|---|"); rel.forEach(it=>L.push(`| ${mdc(it.t)} (${mdc(it.dim)}) | ${it.ist||"–"} → ${it.soll||"–"} | ${mdc(lvText(it,it.soll))||"–"} | ${mdc(it.mass)||"–"} |`)); }
+  else L.push("Keine Lücke als relevant markiert.");
+  L.push("");
+  const other=S.items.filter(it=>!it.rel&&gap(it)>0).sort((a,b)=>gap(b)-gap(a));
+  if(other.length){ L.push("**Weitere Lücken (nicht priorisiert):** "+other.map(it=>`${it.t} (+${gap(it)})`).join(", "),""); }
+  if(has(p.fazit)) L.push("## Fazit","",p.fazit.trim(),"");
+  L.push("## Verwendeter Kriterienkatalog","");
+  L.push(`Allgemeine Stufenskala (eigene Formulierung, gilt für alle Kriterien ohne eigene Leiter): ${GENERIC.map((x,i)=>`${i+1} = ${x}`).join(" · ")}.`,"");
+  [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el); if(!X.length) return;
+    L.push(`### ${S.els[el]}`,"","| Dimension · Leitfrage | Kriterium (Original) | Stufen | Stand |","|---|---|---|---|");
+    X.forEach(it=>L.push(`| ${mdc(it.dim)}${has(it.q)?" · "+mdc(it.q):""} | ${mdc(it.t)}${has(it.en)?" ("+mdc(it.en)+")":""} | ${isGeneric(it)?"allgemeine Skala":it.lv.map((x,i)=>`${i+1} ${mdc(x)}`).join("<br>")} | ${isCustom(it)?"eigenes Kriterium":isEdited(it)?"bearbeitet":"Folienstand"} |`));
+    L.push(""); });
+  const open=[0,1,2,3,4].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>`${stepName(i)}: ${h.t}`));
+  L.push("## Plausibilitätscheck","");
+  if(open.length) open.forEach(x=>L.push("- "+x)); else L.push("Keine offenen Punkte.");
+  L.push("","---","",`*Erstellt mit dem Tool „Maturitätsprofil Open Innovation“ (CIM Modul 2, Einheit 4). Kriterien nach ${SOURCES}; Leitfragen Folie 47, Reifegrad-Leitern Folie 65. Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) von Folie 45 abgelesen (ganzzahlig, ca.).*`);
+  L.push("",`<!-- maturity-data:${b64e(JSON.stringify({...S,step:0}))} -->`);
+  return L.join("\n");
+}
+const b64e=t=>btoa(unescape(encodeURIComponent(t)));
+const b64d=t=>decodeURIComponent(escape(atob(t)));
+
+/* ===================== Rendering ===================== */
+const stepName=i=>["Einheit",S.els[0],S.els[1],S.els[2],"Profil & Lücken","Ergebnis"][i];
+const view=document.getElementById("view");
+function renderSteps(){
+  document.getElementById("steps").innerHTML=[0,1,2,3,4,5].map(i=>`<button class="${i===S.step?"active":i<S.step?"done":""}" data-go="${i}">${i>=1&&i<=3?`<span class="ph" style="background:${i===S.step?"#fff":elColor(i-1)}"></span>`:""}${i+1}. ${esc(stepName(i))}</button>`).join("");
+  const b=document.getElementById("editmode"); b.textContent=EDIT?"Bearbeiten beenden":"Texte bearbeiten"; b.classList.toggle("on",EDIT);
+}
+function nav(){
+  return `<div class="nav"><button class="btn ghost" data-go="${S.step-1}" ${S.step===0?"disabled":""}>← Zurück</button>
+  ${S.step<5?`<button class="btn" data-go="${S.step+1}">Weiter →</button>`:""}</div>`;
+}
+function editBar(){
+  if(!EDIT) return "";
+  return `<div class="editbar"><b>Bearbeitungsmodus:</b> Namen, Leitfragen und Stufentexte direkt ändern, Kriterien und Dimensionen hinzufügen oder löschen. Änderungen werden mit dem Ergebnis gespeichert (.json / .md). <span class="badge ed">bearbeitet</span> = weicht vom Folienstand ab.
+  <div class="row-actions" style="margin:8px 0 0"><button class="btn ghost sm" id="resettexts">Alle Texte auf Folienstand zurücksetzen</button><span class="small">Bewertungen bleiben erhalten.</span></div></div>`;
+}
+function vEinheit(){
+  return `${editBar()}<div class="card"><h2>Einheit & Kontext</h2><p class="hint">Das Maturity-Tool wird pro Standort, Business Unit oder Team eingesetzt. Ergebnis: Spinnendiagramm, Ist-Profil gegen Ziel (Folie 44).</p>
+  <div class="grid2">
+    <div><label>Unternehmen</label>${inp("p.firma","z. B. Beispiel AG")}</div>
+    <div><label>Einheit <span class="small">– Standort, Business Unit oder Team</span></label>${inp("p.einheit","z. B. BU Antriebstechnik")}</div>
+    <div><label>Datum</label>${inp("p.date","","date")}</div>
+    <div><label>Eingeschätzt von</label>${inp("p.wer","Namen oder Gruppe")}</div>
+  </div>
+  <label>Strategietyp als Ziel-Archetyp <span class="small">– Miles & Snow, Folien 29, 37</span></label>${sel("p.typ",TYPES)}
+  <label>Anlass / Ziel der Einschätzung</label>${ta("p.anlass","Warum jetzt? Welche OI-Vorhaben stehen an?")}
+  <div class="stageinfo"><b>So geht's</b><ul>
+    <li>Schritte 2–4: je Kriterium die <b>Ist</b>-Stufe (heute) und die <b>Soll</b>-Stufe (passend zur Strategie) wählen. Stufe 1 = wenig reif, 5 = reif.</li>
+    <li>Schritt 5: Profil gegen die Beispiele „wenig reif“ und „reif“ von Folie 45 legen und die <b>strategisch relevanten</b> Lücken mit Maßnahmen markieren.</li>
+    <li>Alle Texte sind änderbar: oben auf <b>Texte bearbeiten</b> klicken.</li>
+  </ul></div>
+  <div id="hints">${hintsHtml(0)}</div></div>`;
+}
+function critHtml(it,idx){
+  const o=ORIG[it.id], ed=isEdited(it), cu=isCustom(it);
+  const badges=`${cu?`<span class="badge ed">eigenes Kriterium</span>`:ed?`<span class="badge ed">bearbeitet</span>`:""}<span class="badge">${isGeneric(it)?"allgemeine Skala":(o&&it.lv.every((x,i)=>x===o.lv[i])?o.lvsrc:"eigene Stufen")}</span>`;
+  if(EDIT){
+    return `<div class="crit editing">
+      <div class="grid2"><div><label style="margin-top:0">Kriterium</label>${inp(`items.${idx}.t`,"Name")}</div><div><label style="margin-top:0">Original / Untertitel</label>${inp(`items.${idx}.en`,"optional")}</div></div>
+      <label>Stufentexte 1–5 ${badges}</label>
+      <div class="ladder">${it.lv.map((x,i)=>`<div class="lv"><b>${i+1}</b><textarea data-k="items.${idx}.lv.${i}">${esc(x)}</textarea></div>`).join("")}</div>
+      <div class="row-actions" style="margin:8px 0 0">${o&&ed?`<button class="btn ghost sm" data-resi="${idx}">↺ Folienstand</button>`:""}<button class="btn ghost sm" data-gen="${idx}">Allgemeine Skala einsetzen</button><button class="btn ghost sm" data-deli="${idx}" style="color:var(--kill);border-color:var(--kill)">Kriterium löschen</button></div>
+    </div>`;
+  }
+  const ist=num(it.ist), soll=num(it.soll), g=gap(it);
+  const opts=[["","–","nicht eingeschätzt"],...[1,2,3,4,5].map(n=>[String(n),String(n),it.lv[n-1]])];
+  return `<div class="crit">
+    <div class="top"><div><span class="name">${esc(it.t)}</span>${has(it.en)?`<span class="en">${esc(it.en)}</span>`:""}${badges}</div>
+    <div class="mono small">${g===null?"":g>0?`Lücke +${g}`:g===0?"keine Lücke":`Soll < Ist (${g})`}</div></div>
+    <div class="rate"><div><span class="lbl">Ist</span>${seg(`items.${idx}.ist`,opts)}</div><div><span class="lbl">Soll</span>${seg(`items.${idx}.soll`,opts,"soll")}</div></div>
+    <details ${!isGeneric(it)||ist||soll?"open":""}><summary>Stufen</summary>
+    <div class="ladder">${it.lv.map((x,i)=>`<div class="lv ${ist===i+1?"ist":""} ${soll===i+1?"soll":""}"><b>${i+1}${ist===i+1?" · Ist":""}${soll===i+1?" · Soll":""}</b>${esc(x)}</div>`).join("")}</div></details>
+    <input data-k="items.${idx}.note" value="${esc(it.note)}" placeholder="Begründung / Beleg (optional)" style="margin-top:8px">
+  </div>`;
+}
+function vElement(el){
+  const dims=dimsOf(el);
+  let h=`${editBar()}<div class="card" style="border-top:4px solid ${elColor(el)}">`;
+  h+=EDIT?`<label style="margin-top:0">Element</label><input data-elname="${el}" value="${esc(S.els[el])}">`:`<h2>${esc(S.els[el])}</h2>`;
+  h+=`<p class="hint">Je Kriterium Ist- und Soll-Stufe wählen. Stufe 1 = wenig reif, 5 = reif. Fahre über eine Zahl, um den Stufentext zu sehen.</p>`;
+  if(!dims.length) h+=`<p class="small">Keine Kriterien in diesem Element.</p>`;
+  dims.forEach(d=>{
+    const items=S.items.map((it,i)=>[it,i]).filter(([it])=>it.el===el&&it.dim===d);
+    const q=items[0][0].q, qsrc=DIMQ[d]&&q===DIMQ[d][0]?DIMQ[d][1]:"";
+    h+=`<div class="dimhead">${EDIT?`<input data-dim="${el}|${esc(d)}" value="${esc(d)}" style="max-width:320px;font-weight:600">`:`<h3>${esc(d)}</h3>`}<span class="small">${items.length} Kriterium${items.length===1?"":"en"}</span></div>`;
+    h+=EDIT?`<label>Leitfrage</label><input data-dimq="${el}|${esc(d)}" value="${esc(q)}" placeholder="Leitfrage der Dimension">`:(has(q)?`<div class="dimq">${esc(q)}${qsrc?` <span class="badge">${esc(qsrc)}</span>`:""}</div>`:"");
+    items.forEach(([it,i])=>h+=critHtml(it,i));
+    if(EDIT) h+=`<button class="btn ghost addrow" data-addi="${el}|${esc(d)}">+ Kriterium in „${esc(d)}“</button>`;
+  });
+  if(EDIT) h+=`<div><button class="btn ghost addrow" data-addd="${el}" style="margin-top:16px">+ Dimension</button></div>`;
+  h+=`<div id="hints">${hintsHtml(el+1)}</div></div>`;
+  return h;
+}
+function vProfil(){
+  const rows=S.items.map((it,i)=>({it,i,g:gap(it)})).sort((a,b)=>(b.g??-99)-(a.g??-99)||a.i-b.i);
+  return `<div class="card"><h2>Maturitätsprofil</h2><p class="hint">Ist (Fläche) gegen Soll (gestrichelt) und die Beispiele von Folie 45. ● = als strategisch relevant markiert.</p>
+  <label style="margin-top:0">Vergleich einblenden</label>${seg("ref",[["none","keiner"],["low","wenig reif"],["high","reif"],["both","beide"]])}
+  ${legendHtml()}<div class="chartbox" id="radar">${radarSvg()}</div>
+  <div class="row-actions" style="margin-top:6px"><button class="btn ghost sm" id="sollhigh">Soll = Referenz „reif“ übernehmen</button><button class="btn ghost sm" id="dlsvg">Profil als .svg</button><button class="btn ghost sm" id="dlpng">Profil als .png</button><span class="toast" id="ptoast"></span></div>
+  <p class="small">Referenzwerte von Folie 45 abgelesen (ganzzahlig, ca.): „wenig reif“ = Diary Com., „reif“ = Nokia. Für eigene Kriterien gibt es keine Referenz.</p></div>
+  <div class="card"><h2>Lücken & Relevanz</h2><p class="hint"><b>Interpretation im Team (Folie 45):</b> Wo liegen Lücken – und welche sind für unsere Strategie tatsächlich relevant? Nur relevante Lücken bekommen eine Maßnahme.</p>
+  <div class="scroll"><table><tr><th>Kriterium</th><th>Ist</th><th>Soll</th><th>Lücke</th><th>Relevant</th><th>Maßnahme</th></tr>
+  ${rows.map(({it,i,g})=>`<tr><td style="min-width:170px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${elColor(it.el)};margin-right:6px"></span><b style="font-weight:500">${esc(it.t)}</b><div class="small">${esc(it.dim)}</div></td>
+    <td class="gapcell">${it.ist||"–"}</td><td class="gapcell">${it.soll||"–"}</td><td class="gapcell">${g===null?"–":g>0?"+"+g:g}</td>
+    <td class="chk"><input type="checkbox" data-chk="items.${i}.rel" ${it.rel?"checked":""}></td>
+    <td style="min-width:240px">${it.rel?`<input data-k="items.${i}.mass" value="${esc(it.mass)}" placeholder="Was tun wir bis wann? Wer?">`:`<span class="small">${g>0?"nicht priorisiert":""}</span>`}</td></tr>`).join("")}
+  </table></div>
+  <div id="hints">${hintsHtml(4)}</div></div>
+  <div class="card"><h2>Ist und Soll je Dimension</h2><p class="hint">Balken = Ist-Durchschnitt, Strich = Soll-Durchschnitt.</p><div class="chartbox" id="bars">${barsSvg()}</div></div>`;
+}
+function vErgebnis(){
+  const warns=[0,1,2,3,4].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>({i,t:h.t})));
+  const kpis=[0,1,2].map(el=>{ const X=S.items.filter(it=>it.el===el), a=avg(X,"ist"), b=avg(X,"soll"); return `<div class="kpi" style="--c:${elColor(el)}"><div class="t">${esc(S.els[el])}</div><div class="v">Ist ${fmt(a)} · Soll ${fmt(b)} · Lücke ${a!==null&&b!==null?fmt(b-a):"–"}</div><div class="small">${X.filter(it=>it.rel).length} relevante Lücke(n)</div></div>`; }).join("");
+  return `<div class="card"><h2>Ergebnis</h2><p class="hint">${esc([S.p.firma,S.p.einheit,S.p.date].filter(has).join(" · ")||"Einheit noch nicht benannt")}</p>
+  <div class="kpis">${kpis}</div>${legendHtml()}<div class="chartbox">${radarSvg()}</div>
+  <label>Fazit / nächster Schritt</label>${ta("p.fazit","Was nehmen wir mit? Welcher Roadmap-Schritt folgt (Orientieren → Pilotieren → Verankern → Skalieren → Dynamisieren)?")}</div>
+  <div class="card"><h2>Plausibilitätscheck</h2><p class="hint">Offene Punkte – Klick führt zum Schritt.</p>
+  ${warns.length?`<div class="hints">${warns.map(w=>`<div class="warn" data-go="${w.i}" style="cursor:pointer"><span class="mono small">${esc(stepName(w.i))}</span> · ${esc(w.t)}</div>`).join("")}</div>`:`<div class="hints"><div class="ok">Keine offenen Punkte.</div></div>`}</div>
+  <div class="card"><h2>Ergebnis speichern</h2><p class="hint">PDF zum Weitergeben, .md zum Weiterarbeiten (lässt sich wieder laden, enthält auch deine geänderten Texte), .json als reine Datendatei.</p>
+  <div class="row-actions"><button class="btn" id="pdf">PDF herunterladen</button><button class="btn ghost" id="dl">.md herunterladen</button><button class="btn ghost" id="dljson">.json herunterladen</button><button class="btn ghost" id="copy">Markdown kopieren</button><button class="btn ghost" id="reset">Neue Einschätzung</button><span class="toast" id="toast"></span></div>
+  <details><summary>Markdown-Vorschau</summary><pre id="md">${esc(buildMd())}</pre></details></div>`;
+}
+function render(){
+  renderSteps();
+  const s=S.step;
+  view.innerHTML=(s===0?vEinheit():s<=3?vElement(s-1):s===4?vProfil():vErgebnis())+nav();
+}
+function live(){
+  const h=document.getElementById("hints"); if(h) h.innerHTML=hintsHtml(S.step);
+  if(S.step===5){ const m=document.getElementById("md"); if(m) m.textContent=buildMd(); }
+}
+function rerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+
+/* ===================== Bearbeiten ===================== */
+function newItem(el,dim,q){ return normItem({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),el,dim,t:"Neues Kriterium",en:"",q:q||"",lv:GENERIC.slice()}); }
+function resetTexts(){
+  // vorhandene Originalkriterien zurücksetzen, fehlende wieder einfügen, eigene Kriterien bleiben
+  S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ Object.assign(it,{el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice()}); } });
+  BASE.forEach((b,k)=>{ if(!S.items.find(it=>it.id===b[0])){ const prev=k>0?S.items.findIndex(it=>it.id===BASE[k-1][0]):-1; S.items.splice(prev+1,0,fromOrig(b[0])); } });
+  S.els=EL_NAMES.slice(); sortItems();
+}
+
+/* ===================== Events ===================== */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");
+  if(g&&!g.disabled){S.step=Math.max(0,Math.min(5,+g.dataset.go));save();render();window.scrollTo(0,0);return;}
+  const t=e.target, id=t.id, d=t.dataset;
+  if(id==="editmode"){ EDIT=!EDIT; if(EDIT&&(S.step===4||S.step===5)) S.step=1; rerender(); return; }
+  if(d.addi){ const [el,dim]=d.addi.split(/\|(.*)/s); const last=S.items.map((it,i)=>[it,i]).filter(([it])=>it.el===+el&&it.dim===dim).at(-1);
+    S.items.splice(last[1]+1,0,newItem(+el,dim,last[0].q)); save(); rerender(); return; }
+  if(d.addd){ const el=+d.addd; let n="Neue Dimension", k=2; while(dimsOf(el).includes(n)) n="Neue Dimension "+(k++);
+    const lastIdx=S.items.map((it,i)=>it.el===el?i:-1).filter(i=>i>=0).at(-1);
+    S.items.splice(lastIdx===undefined?S.items.length:lastIdx+1,0,newItem(el,n,"")); sortItems(); save(); rerender(); return; }
+  if(d.deli!==undefined){ const i=+d.deli; if(S.items.length<=3){ flash("Mindestens drei Kriterien behalten – sonst gibt es kein Profil."); return; }
+    const it=S.items[i]; S.items.splice(i,1); save(); rerender(); flash(`„${it.t}“ gelöscht${ORIG[it.id]?" – „Alle Texte auf Folienstand“ holt es zurück":""}.`); return; }
+  if(d.resi!==undefined){ const it=S.items[+d.resi], o=ORIG[it.id]; Object.assign(it,{dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice()}); sortItems(); save(); rerender(); return; }
+  if(d.gen!==undefined){ S.items[+d.gen].lv=GENERIC.slice(); save(); rerender(); return; }
+  if(id==="resettexts"){ resetTexts(); save(); rerender(); flash("Texte auf Folienstand zurückgesetzt ✓"); return; }
+  if(id==="sollhigh"){ let n=0; S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ it.soll=String(o.hi); n++; } }); save(); rerender(); const p=document.getElementById("ptoast"); if(p) p.textContent=`Soll für ${n} Kriterien übernommen – bitte zur Strategie passend nachjustieren.`; return; }
+  if(id==="example"){ S=normalize(JSON.parse(JSON.stringify(EXAMPLE))); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Beispiel geladen ✓"); return; }
+  if(id==="reset"){ const ra=t.closest(".row-actions"); ra.innerHTML=`<span>Alle Eingaben löschen? Geänderte Texte bleiben erhalten.</span><button class="btn" id="resetyes" style="background:var(--kill);border-color:var(--kill)">Ja, löschen</button><button class="btn ghost" id="resetno">Abbrechen</button>`; return; }
+  if(id==="resetyes"){ const keep={items:S.items.map(it=>({...it,...blankScore()})),els:S.els}; S=normalize({...fresh(),...keep}); save(); render(); window.scrollTo(0,0); return; }
+  if(id==="resetno"){ rerender(); return; }
+  if(id==="pdf"){ makePdf(); return; }
+  if(id==="dl"){ saveFile(fileName("md"),buildMd(),"text/markdown").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich – nutze „Kopieren“.")); return; }
+  if(id==="dljson"){ saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich.")); return; }
+  if(id==="copy"){ copyText(buildMd(),document.getElementById("toast"),document.getElementById("md")); return; }
+  if(id==="dlsvg"){ saveFile(fileName("svg"),exportSvg(radarSvg()),"image/svg+xml").then(ok=>ptoast(ok?"SVG gespeichert ✓":"Speichern nicht möglich.")); return; }
+  if(id==="dlpng"){ const s=exportSvg(radarSvg()); pdfSvgToPng(s,780,540,2).then(url=>fetch(url)).then(r=>r.blob()).then(b=>saveFile(fileName("png"),b,"image/png")).then(ok=>ptoast(ok?"PNG gespeichert ✓":"Speichern nicht möglich.")).catch(()=>ptoast("PNG nicht möglich.")); return; }
+});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.chk){ setPath(el.dataset.chk,el.checked); save(); rerender(); return; }
+  if(el.dataset.elname!==undefined){ S.els[+el.dataset.elname]=el.value; save(); renderSteps(); return; }
+  if(el.dataset.dimq){ const [e2,dim]=el.dataset.dimq.split(/\|(.*)/s); S.items.forEach(it=>{ if(it.el===+e2&&it.dim===dim) it.q=el.value; }); save(); return; }
+  if(el.dataset.dim) return; // Umbenennen erst bei "change"
+  if(!el.dataset.k) return;
+  if(el.type==="radio"&&!el.checked) return;
+  setPath(el.dataset.k,el.value); save();
+  if(el.type==="radio"){ rerender(); return; }
+  live();
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.dim){ const [e2,old]=el.dataset.dim.split(/\|(.*)/s); let nv=el.value.trim()||old;
+    if(nv!==old&&dimsOf(+e2).includes(nv)){ flash(`„${nv}“ gibt es schon – Kriterien werden zusammengelegt.`); }
+    S.items.forEach(it=>{ if(it.el===+e2&&it.dim===old) it.dim=nv; }); sortItems(); save(); rerender(); return; }
+  if(el.dataset.k&&el.tagName==="SELECT"){ setPath(el.dataset.k,el.value); save(); live(); }
+  if(el.dataset.k&&EDIT&&(el.tagName==="TEXTAREA"||el.tagName==="INPUT")&&el.type!=="radio") rerender();
+});
+
+function toast(t){ const el=document.getElementById("toast"); if(el) el.textContent=t; }
+function ptoast(t){ const el=document.getElementById("ptoast"); if(el) el.textContent=t; }
+function flash(t){ const el=document.getElementById("gtoast"); if(!el) return; el.textContent=t; clearTimeout(flash._t); flash._t=setTimeout(()=>el.textContent="",4500); }
+async function copyText(txt,toastEl,selectEl){
+  try{ await navigator.clipboard.writeText(txt); if(toastEl) toastEl.textContent="Kopiert ✓"; }
+  catch(e){ if(selectEl){ const r=document.createRange(); r.selectNodeContents(selectEl); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } if(toastEl) toastEl.textContent="Markiert – mit Strg/Cmd+C kopieren"; }
+}
+function fileName(ext){
+  const n=(S.p.einheit||S.p.firma||"einheit").toLowerCase().replace(/[äöüß]/g,c=>({ä:"ae",ö:"oe",ü:"ue",ß:"ss"}[c])).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"einheit";
+  return `maturitaet_${n}_${S.p.date||"datum"}.${ext}`;
+}
+async function saveFile(name,data,mime){
+  const blob=data instanceof Blob?data:new Blob([data],{type:mime});
+  try{ if(window.claude&&window.claude.use){ const dl=await window.claude.use("downloads"); if(dl){ try{await dl.save({filename:name,data:blob});}catch(e){await dl.save({filename:name,data:typeof data==="string"?data:blob});} return true; } } }catch(e){ return false; }
+  try{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); return true; }catch(e){ return false; }
+}
+
+/* ===================== Laden / Speichern ===================== */
+function loadText(txt,name){
+  let obj; const m=txt.match(/maturity-data:([A-Za-z0-9+\/=]+)/);
+  if(m) obj=JSON.parse(b64d(m[1]));
+  else if(/\.json$/i.test(name)||/^\s*\{/.test(txt)) obj=JSON.parse(txt);
+  else throw new Error("Keine Daten gefunden – nur .json oder mit diesem Tool erzeugte .md-Dateien.");
+  if(!obj||typeof obj!=="object"||!Array.isArray(obj.items)||!obj.p) throw new Error("Keine Maturitätsprofil-Datei.");
+  S=normalize(obj); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Geladen ✓");
+}
+document.getElementById("loadfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload=()=>{ try{ loadText(String(rd.result),f.name); }catch(err){ flash("Datei konnte nicht gelesen werden: "+(err.message||"unbekanntes Format")); } };
+  rd.readAsText(f); e.target.value="";
+});
+document.getElementById("savejson").addEventListener("click",async()=>{
+  const ok=await saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json");
+  flash(ok?"Gespeichert ✓":"Speichern nicht möglich – nutze das .md, es enthält die Daten auch.");
+});
+
+/* ===================== Beispiel (fiktiv) ===================== */
+const EXAMPLE=(()=>{
+  const ist={k1:2,k2:1,k3:2,k4:1,k5:3,k6:2,p1:3,p2:2,p3:3,p4:2,p5:2,p6:1,p7:1,i1:2,i2:2,i3:1,i4:1,i5:3,i6:2,i7:1,i8:2};
+  const soll={k1:4,k2:3,k3:3,k4:3,k5:3,k6:4,p1:4,p2:3,p3:4,p4:3,p5:3,p6:3,p7:2,i1:3,i2:3,i3:2,i4:2,i5:3,i6:4,i7:3,i8:3};
+  const rel={k1:"OI-Zielbild in die Bereichsstrategie 2027 aufnehmen; Bereichsleitung stellt es im Q1-Townhall vor",
+    k4:"OI-Beiträge in die Zielvereinbarung der zwei Innovation Champions aufnehmen",
+    k6:"Technologie-Scouting-Routine: monatlicher Start-up- und Hochschul-Screen zu Predictive Maintenance",
+    p6:"Partner-Steckbrief und Auswahlkriterien (Fit, IP, Reifegrad) vor dem Pilot festlegen",
+    i6:"Pilot-Learnings in einem festen Review je Sprint ins Entwicklungsteam überführen",
+    i8:"Muster-NDA und Regeln für Hintergrund- und Vordergrund-IP mit der Rechtsabteilung abstimmen"};
+  const note={k1:"OI kommt in der Strategie bisher nicht vor, nur mündliche Unterstützung",k5:"Einzelne Entwickler gehen auf Messen und Konferenzen",p3:"Lieferanten loben die Zusammenarbeit, Messung fehlt",i8:"IP wird eher als Hindernis gesehen"};
+  return {p:{firma:"Beispiel Antriebe AG (fiktiv)",einheit:"Geschäftsbereich Getriebe",date:"2026-12-15",wer:"Innovationsteam (4 Personen)",typ:"analyzer",
+    anlass:"Vorbereitung eines OI-Piloten mit Start-ups zu KI-basierter Predictive Maintenance.",
+    fazit:"Größte relevante Lücken liegen im Klima (Strategie, Screening) und bei Partnerauswahl und IP. Nächster Roadmap-Schritt: Orientieren abschließen (Sponsor, Suchfelder), dann zwei Pilotprojekte mit klaren Spielregeln."},
+    els:EL_NAMES.slice(), ref:"both",
+    items:BASE.map(b=>({...fromOrig(b[0]),ist:String(ist[b[0]]),soll:String(soll[b[0]]),rel:!!rel[b[0]],mass:rel[b[0]]||"",note:note[b[0]]||""}))};
+})();
+
+/* ===================== PDF-Export (jsPDF, wird bei Bedarf geladen) ===================== */
+const PDF_LIBS=["https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"];
+function pdfLoadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Bibliothek nicht ladbar: "+src));document.head.appendChild(s);});}
+async function pdfLibs(){ if(!(window.jspdf&&window.jspdf.jsPDF)) await pdfLoadScript(PDF_LIBS[0]); const probe=new window.jspdf.jsPDF(); if(typeof probe.autoTable!=="function") await pdfLoadScript(PDF_LIBS[1]); return window.jspdf.jsPDF; }
+// Standardschriften können nur Windows-1252 – alles andere ersetzen
+const PDF_MAP={"✅ ":"","❌ ":"","⏳ ":"","🔴 ":"","🟡 ":"","🟢 ":"","✅":"ja","❌":"nein","⏳":"offen","★":"*","→":"->","←":"<-","↔":"<->","≥":">=","≤":"<=","≈":"~","✓":"ok","✗":"x","₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"," ":" ","↑":"^","↓":"v","−":"-"};
+const PDF_CP1252="€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+function pdfSafe(t){ let s=String(t??""); for(const [k,v] of Object.entries(PDF_MAP)) s=s.split(k).join(v); return [...s].map(c=>c.charCodeAt(0)<=255||PDF_CP1252.includes(c)?c:"?").join(""); }
+function pdfInline(t){ return pdfSafe(String(t).replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/<br\s*\/?>/g,"\n").replace(/\\\|/g,"|").replace(/`([^`]+)`/g,"$1")); }
+function pdfCells(line){ return line.trim().replace(/^\|/,"").replace(/\|$/,"").split(/(?<!\\)\|/).map(c=>pdfInline(c.trim()).replace(/\*\*(.+?)\*\*/g,"$1")); }
+// Markdown -> PDF. opts: {title, doc (vorhandenes Dokument, dann neue Hochformat-Seite), skipMermaid}
+function pdfFromMd(jsPDF,md,opts={}){
+  const M=18, W=210, H=297, CW=W-2*M, BOTTOM=H-M-6;
+  let doc=opts.doc; if(doc){ doc.addPage("a4","portrait"); } else doc=new jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+  let y=M;
+  const ensure=h=>{ if(y+h>BOTTOM){ doc.addPage("a4","portrait"); y=M; } };
+  const rich=(text,{size=10,x=M,width=CW,lh=1.32,color=[29,31,34],italic=false,boldAll=false}={})=>{
+    doc.setFontSize(size); doc.setTextColor(...color);
+    const segs=[]; String(text).split(/(\*\*[^*]+\*\*)/).forEach(p=>{ if(!p) return; const b=/^\*\*.*\*\*$/.test(p); (b?p.slice(2,-2):p).split(/(\s+)/).forEach(w=>{ if(w) segs.push({w,b:b||boldAll}); }); });
+    const style=b=>italic?(b?"bolditalic":"italic"):(b?"bold":"normal");
+    const lineH=size*0.3528*lh; let lines=[[]], cur=0;
+    segs.forEach(s=>{ doc.setFont("helvetica",style(s.b)); if(/^\s+$/.test(s.w)){ if(lines.at(-1).length){ lines.at(-1).push({...s,w:" "}); cur+=doc.getTextWidth(" "); } return; }
+      const wd=doc.getTextWidth(s.w); if(cur+wd>width&&lines.at(-1).length){ const L=lines.at(-1); while(L.length&&L.at(-1).w===" ") L.pop(); lines.push([]); cur=0; } lines.at(-1).push(s); cur+=wd; });
+    lines.forEach(L=>{ ensure(lineH); let xx=x; L.forEach(s=>{ doc.setFont("helvetica",style(s.b)); doc.text(s.w,xx,y+size*0.3528); xx+=doc.getTextWidth(s.w); }); y+=lineH; });
+  };
+  const lines=String(md).split("\n"); let i=0, inCode=false, codeLang="", para=[];
+  const flush=()=>{ if(para.length){ rich(pdfInline(para.join(" ")).replace(/^\*(?!\*)(.*)\*$/,"$1")); y+=1.8; para=[]; } };
+  while(i<lines.length){ const raw=lines[i]; const t=raw.trim();
+    if(inCode){ if(t.startsWith("```")){ inCode=false; y+=2; } else if(!(codeLang==="mermaid"&&opts.skipMermaid!==false)){ ensure(4); doc.setFont("courier","normal"); doc.setFontSize(8.5); doc.setTextColor(60); doc.text(pdfSafe(raw),M+2,y+3); y+=3.8; } i++; continue; }
+    if(t.startsWith("```")){ flush(); inCode=true; codeLang=t.slice(3).trim(); i++; continue; }
+    if(t.startsWith("<!--")){ flush(); i++; continue; }
+    if(!t){ flush(); i++; continue; }
+    if(/^#{1,3}\s/.test(t)){ flush(); const lvl=t.match(/^#+/)[0].length, txt=pdfInline(t.replace(/^#+\s*/,""));
+      const size=[0,17,13.5,11.5][lvl]; y+=lvl===1?0:3; ensure(size*0.5+8);
+      rich(txt,{size,boldAll:true,color:lvl===1?[20,20,20]:[31,95,139]});
+      if(lvl<=2){ doc.setDrawColor(lvl===1?120:200); doc.setLineWidth(lvl===1?0.5:0.25); doc.line(M,y+0.5,W-M,y+0.5); y+=3; } else y+=1; i++; continue; }
+    if(/^---+$/.test(t)){ flush(); ensure(5); doc.setDrawColor(200); doc.setLineWidth(0.2); doc.line(M,y+2,W-M,y+2); y+=5; i++; continue; }
+    if(t.startsWith("|")){ flush(); const rows=[]; while(i<lines.length&&lines[i].trim().startsWith("|")){ if(!/^\|\s*:?-{2,}/.test(lines[i].trim())) rows.push(pdfCells(lines[i])); i++; }
+      const head=rows.shift()||[]; const noHead=head.every(c=>!c); ensure(12);
+      doc.autoTable({startY:y,head:noHead?undefined:[head],body:rows,margin:{left:M,right:M},theme:"grid",
+        styles:{font:"helvetica",fontSize:8.6,cellPadding:1.6,textColor:[29,31,34],lineColor:[210,210,205],lineWidth:0.15,overflow:"linebreak"},
+        headStyles:{fillColor:[31,95,139],textColor:255,fontStyle:"bold"},columnStyles:noHead?{0:{fontStyle:"bold",cellWidth:48}}:{} ,
+        didDrawPage:()=>{}});
+      y=doc.lastAutoTable.finalY+4; continue; }
+    if(/^[-*]\s+/.test(t)){ flush(); while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i])){ const lt=lines[i].replace(/^\s*[-*]\s+/,""); const ind=/^\s{2,}/.test(lines[i])?5:0; ensure(5);
+        doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(29,31,34); doc.text("•",M+1+ind,y+3.5); rich(pdfInline(lt),{x:M+5+ind,width:CW-5-ind}); y+=0.6; i++; } y+=1.6; continue; }
+    if(/^\d+\.\s+/.test(t)){ flush(); while(i<lines.length&&/^\d+\.\s+/.test(lines[i].trim())){ const m=lines[i].trim().match(/^(\d+)\.\s+(.*)$/); ensure(5); doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(29,31,34); doc.text(m[1]+".",M+1,y+3.5); rich(pdfInline(m[2]),{x:M+6,width:CW-6}); y+=0.6; i++; } y+=1.6; continue; }
+    if(t.startsWith(">")){ flush(); const y0=y; rich(pdfInline(t.replace(/^>\s*/,"")),{x:M+4,width:CW-4,italic:true,color:[70,70,70]}); doc.setDrawColor(31,95,139); doc.setLineWidth(0.8); doc.line(M+1,y0+0.5,M+1,y-0.5); y+=2; i++; continue; }
+    para.push(t); i++; }
+  flush();
+  return {doc,get y(){return y;},set y(v){y=v;},ensure,M,CW};
+}
+function pdfFooter(doc,title,from=1){ const n=doc.getNumberOfPages(); for(let p=from;p<=n;p++){ doc.setPage(p); const w=doc.internal.pageSize.getWidth(), h=doc.internal.pageSize.getHeight();
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(pdfSafe(title||""),12,h-6); doc.text(`Seite ${p} von ${n}`,w-12,h-6,{align:"right"}); } }
+// SVG-String -> PNG-DataURL (für Diagramme im PDF)
+function pdfSvgToPng(svg,w,h,scale=2.5,fmt="png"){ return new Promise((res,rej)=>{ const img=new Image(); const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  img.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(h*scale); const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(fmt==="jpeg"?c.toDataURL("image/jpeg",0.9):c.toDataURL("image/png")); }catch(e){rej(e);} };
+  img.onerror=()=>rej(new Error("SVG")); img.src=url; }); }
+const PDF_LIGHT={"bg":"#f6f5f1","card":"#ffffff","ink":"#1d1f22","muted":"#6b6f76","line":"#e2e0da","accent":"#1f5f8b","accent-soft":"#e6eff6","soll":"#6b4fa0","soll-soft":"#efeaf7"};
+const pdfVar=s=>String(s).replace(/var\(--([a-z0-9-]+)\)/g,(_,k)=>PDF_LIGHT[k]||"#888888");
+function exportSvg(svgStr){ return pdfVar(svgStr).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '); }
+async function makePdf(){ toast("PDF wird erstellt …");
+  try{
+    const J=await pdfLibs();
+    const doc=new J({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+    const M=18, CW=210-2*M; let y=M;
+    doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.setTextColor(20); doc.text(pdfSafe("Maturitätsprofil Open Innovation"),M,y+6); y+=10;
+    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(80);
+    doc.text(pdfSafe([S.p.firma,S.p.einheit,S.p.date,S.p.typ?typLabel():""].filter(has).join("  ·  ")),M,y+3); y+=6;
+    doc.setDrawColor(120); doc.setLineWidth(0.5); doc.line(M,y,210-M,y); y+=4;
+    const r1=exportSvg(radarSvg()), img1=await pdfSvgToPng(r1,780,540,2.4), h1=CW*540/780;
+    doc.addImage(img1,"PNG",M,y,CW,h1,undefined,"FAST"); y+=h1+2;
+    // Legende
+    const leg=[["Ist","#1f5f8b",""],["Soll","#6b4fa0","dash"]];
+    if(S.ref==="low"||S.ref==="both") leg.push([REFS.low.t,REFS.low.c,"dot"]);
+    if(S.ref==="high"||S.ref==="both") leg.push([REFS.high.t,REFS.high.c,"dot"]);
+    let x=M; doc.setFontSize(8.5);
+    leg.forEach(([t,c,st])=>{ const rgb=c.match(/\w\w/g).map(h=>parseInt(h,16)); doc.setDrawColor(...rgb); doc.setLineWidth(0.7);
+      if(st) doc.setLineDashPattern(st==="dash"?[1.6,1]:[0.4,0.9],0); doc.line(x,y+2,x+7,y+2); doc.setLineDashPattern([],0);
+      doc.setTextColor(60); doc.text(pdfSafe(t),x+9,y+3); x+=12+doc.getTextWidth(pdfSafe(t))+4; });
+    x=M; y+=5;
+    S.els.forEach((e,i)=>{ const rgb=EL_COLORS[i].match(/\w\w/g).map(h=>parseInt(h,16)); doc.setFillColor(...rgb); doc.rect(x,y+0.6,2.6,2.6,"F"); doc.setTextColor(60); doc.text(pdfSafe(e),x+4,y+3); x+=8+doc.getTextWidth(pdfSafe(e)); });
+    y+=8;
+    const b=barsSvg(), vb=b.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), bw=+vb[1], bh=+vb[2], ih=CW*bh/bw;
+    doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(31,95,139); doc.text(pdfSafe("Ist und Soll je Dimension"),M,y+4); y+=6;
+    if(y+ih>297-M-6){ doc.addPage("a4","portrait"); y=M; }
+    doc.addImage(await pdfSvgToPng(exportSvg(b),bw,bh,2.4),"PNG",M,y,CW,ih,undefined,"FAST");
+    pdfFromMd(J,buildMd(),{doc});
+    pdfFooter(doc,`Maturitätsprofil · ${S.p.einheit||S.p.firma||""}`,1);
+    const ok=await saveFile(fileName("pdf"),doc.output("blob"),"application/pdf"); toast(ok?"PDF gespeichert ✓":"Speichern abgebrochen.");
+  }catch(e){ toast("PDF nicht möglich: "+e.message); }
+}
+
+render();
+</script>
+</body>
+</html>

@@ -13,7 +13,8 @@ Sammlung eigener Tools und Unterlagen aus Weiterbildungen und Projekten.
 │       ├── stage-gate-assistent/
 │       ├── agile-stage-gate-planer/
 │       ├── broering-arbeitsblaetter/
-│       └── cross-industry-assistent/
+│       ├── cross-industry-assistent/
+│       └── maturitaets-profil/
 └── README.md
 ```
 

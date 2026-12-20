@@ -126,6 +126,43 @@
 </div>
 
 <script>
+const TOOL_ID="maturitaets-profil";
+/* ===== Dateikennung: Welches CIM-Tool hat die Datei erzeugt? =====
+   Neue Dateien tragen "tool": "<id>". Ältere Dateien ohne Kennung werden an ihren
+   typischen Feldern erkannt und weiter geladen, wenn sie zu diesem Tool passen. */
+const CIM_TOOLS={
+  "stage-gate-assistent":{name:"Stage-Gate-Assistent",mark:"stage-gate-data",is:o=>!!o.p&&!!o.d&&("gate" in o)&&Array.isArray(o.must)},
+  "agile-stage-gate-planer":{name:"Agile-Stage-Gate-Planer",mark:"agile-stage-gate-data",is:o=>Array.isArray(o.stages)},
+  "broering-arbeitsblaetter":{name:"Bröring-Arbeitsblätter",mark:"broering-sheets-data",is:o=>Array.isArray(o.partial)||!!(o.tpm||o.epm||o.vpc)},
+  "cross-industry-assistent":{name:"Cross-Industry-Assistent",mark:"cross-industry-data",is:o=>!!o.p&&(Array.isArray(o.br)||Array.isArray(o.ideas)||!!o.pi)},
+  "maturitaets-profil":{name:"Maturitätsprofil Open Innovation",mark:"maturity-data",is:o=>!!o.p&&Array.isArray(o.items)}
+};
+const stampTool=o=>Object.assign({tool:TOOL_ID},o,{tool:TOOL_ID});
+function toolOf(o){
+  if(o&&typeof o.tool==="string"&&o.tool) return o.tool;
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&t.is(o)) return id;
+  return CIM_TOOLS[TOOL_ID].is(o)?TOOL_ID:null;
+}
+// legacyOk: bisherige Prüfung des Tools, damit ältere eigene Dateien weiter funktionieren
+function checkTool(o,legacyOk){
+  if(!o||typeof o!=="object"||Array.isArray(o)) throw new Error("Keine Projektdatei.");
+  const id=toolOf(o);
+  if(id===TOOL_ID) return o;
+  if(id&&CIM_TOOLS[id]) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+  if(id) throw new Error(`Die Datei stammt aus einem anderen Tool („${id}“). Dein Stand hier bleibt unverändert.`);
+  if(legacyOk&&legacyOk(o)) return o;
+  throw new Error(`Keine Datei des ${CIM_TOOLS[TOOL_ID].name}. Dein Stand hier bleibt unverändert.`);
+}
+// .md-Datei eines anderen Tools erkennen (Datenkommentar am Ende)
+function foreignMd(txt){
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&txt.includes("<!-- "+t.mark+":")) return id;
+  return null;
+}
+function rejectForeignMd(txt){
+  const id=foreignMd(txt);
+  if(id&&!txt.includes("<!-- "+CIM_TOOLS[TOOL_ID].mark+":")) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+}
+
 /* ===================== Inhalte (Kurs: Modul 2, Einheit 4, Folien 44–47, 65, 66) ===================== */
 const EL_COLORS=["#1f5f8b","#17918a","#c97a12"];
 const EL_NAMES=["Klima für Innovation","Partnerschaftsfähigkeiten","Interne Prozesse"];
@@ -373,7 +410,7 @@ function buildMd(){
   L.push("## Plausibilitätscheck","");
   if(open.length) open.forEach(x=>L.push("- "+x)); else L.push("Keine offenen Punkte.");
   L.push("","---","",`*Erstellt mit dem Tool „Maturitätsprofil Open Innovation“ (CIM Modul 2, Einheit 4). Kriterien nach ${SOURCES}; Leitfragen Folie 47, Reifegrad-Leitern Folie 65. Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) von Folie 45 abgelesen (ganzzahlig, ca.).*`);
-  L.push("",`<!-- maturity-data:${b64e(JSON.stringify({...S,step:0}))} -->`);
+  L.push("",`<!-- maturity-data:${b64e(JSON.stringify(stampTool({...S,step:0})))} -->`);
   return L.join("\n");
 }
 const b64e=t=>btoa(unescape(encodeURIComponent(t)));
@@ -524,7 +561,7 @@ document.addEventListener("click",e=>{
   if(id==="resetno"){ rerender(); return; }
   if(id==="pdf"){ makePdf(); return; }
   if(id==="dl"){ saveFile(fileName("md"),buildMd(),"text/markdown").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich – nutze „Kopieren“.")); return; }
-  if(id==="dljson"){ saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich.")); return; }
+  if(id==="dljson"){ saveFile(fileName("json"),JSON.stringify(stampTool({...S,step:0}),null,1),"application/json").then(ok=>toast(ok?"Gespeichert ✓":"Speichern nicht möglich.")); return; }
   if(id==="copy"){ copyText(buildMd(),document.getElementById("toast"),document.getElementById("md")); return; }
   if(id==="dlsvg"){ saveFile(fileName("svg"),exportSvg(radarSvg()),"image/svg+xml").then(ok=>ptoast(ok?"SVG gespeichert ✓":"Speichern nicht möglich.")); return; }
   if(id==="dlpng"){ const s=exportSvg(radarSvg()); pdfSvgToPng(s,780,540,2).then(url=>fetch(url)).then(r=>r.blob()).then(b=>saveFile(fileName("png"),b,"image/png")).then(ok=>ptoast(ok?"PNG gespeichert ✓":"Speichern nicht möglich.")).catch(()=>ptoast("PNG nicht möglich.")); return; }
@@ -569,11 +606,12 @@ async function saveFile(name,data,mime){
 
 /* ===================== Laden / Speichern ===================== */
 function loadText(txt,name){
+  rejectForeignMd(txt);
   let obj; const m=txt.match(/maturity-data:([A-Za-z0-9+\/=]+)/);
   if(m) obj=JSON.parse(b64d(m[1]));
   else if(/\.json$/i.test(name)||/^\s*\{/.test(txt)) obj=JSON.parse(txt);
   else throw new Error("Keine Daten gefunden – nur .json oder mit diesem Tool erzeugte .md-Dateien.");
-  if(!obj||typeof obj!=="object"||!Array.isArray(obj.items)||!obj.p) throw new Error("Keine Maturitätsprofil-Datei.");
+  checkTool(obj,o=>Array.isArray(o.items)&&!!o.p);
   S=normalize(obj); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Geladen ✓");
 }
 document.getElementById("loadfile").addEventListener("change",e=>{
@@ -582,7 +620,7 @@ document.getElementById("loadfile").addEventListener("change",e=>{
   rd.readAsText(f); e.target.value="";
 });
 document.getElementById("savejson").addEventListener("click",async()=>{
-  const ok=await saveFile(fileName("json"),JSON.stringify({...S,step:0},null,1),"application/json");
+  const ok=await saveFile(fileName("json"),JSON.stringify(stampTool({...S,step:0}),null,1),"application/json");
   flash(ok?"Gespeichert ✓":"Speichern nicht möglich – nutze das .md, es enthält die Daten auch.");
 });
 

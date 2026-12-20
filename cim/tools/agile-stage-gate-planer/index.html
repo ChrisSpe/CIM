@@ -121,6 +121,43 @@
 </div>
 
 <script>
+const TOOL_ID="agile-stage-gate-planer";
+/* ===== Dateikennung: Welches CIM-Tool hat die Datei erzeugt? =====
+   Neue Dateien tragen "tool": "<id>". Ältere Dateien ohne Kennung werden an ihren
+   typischen Feldern erkannt und weiter geladen, wenn sie zu diesem Tool passen. */
+const CIM_TOOLS={
+  "stage-gate-assistent":{name:"Stage-Gate-Assistent",mark:"stage-gate-data",is:o=>!!o.p&&!!o.d&&("gate" in o)&&Array.isArray(o.must)},
+  "agile-stage-gate-planer":{name:"Agile-Stage-Gate-Planer",mark:"agile-stage-gate-data",is:o=>Array.isArray(o.stages)},
+  "broering-arbeitsblaetter":{name:"Bröring-Arbeitsblätter",mark:"broering-sheets-data",is:o=>Array.isArray(o.partial)||!!(o.tpm||o.epm||o.vpc)},
+  "cross-industry-assistent":{name:"Cross-Industry-Assistent",mark:"cross-industry-data",is:o=>!!o.p&&(Array.isArray(o.br)||Array.isArray(o.ideas)||!!o.pi)},
+  "maturitaets-profil":{name:"Maturitätsprofil Open Innovation",mark:"maturity-data",is:o=>!!o.p&&Array.isArray(o.items)}
+};
+const stampTool=o=>Object.assign({tool:TOOL_ID},o,{tool:TOOL_ID});
+function toolOf(o){
+  if(o&&typeof o.tool==="string"&&o.tool) return o.tool;
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&t.is(o)) return id;
+  return CIM_TOOLS[TOOL_ID].is(o)?TOOL_ID:null;
+}
+// legacyOk: bisherige Prüfung des Tools, damit ältere eigene Dateien weiter funktionieren
+function checkTool(o,legacyOk){
+  if(!o||typeof o!=="object"||Array.isArray(o)) throw new Error("Keine Projektdatei.");
+  const id=toolOf(o);
+  if(id===TOOL_ID) return o;
+  if(id&&CIM_TOOLS[id]) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+  if(id) throw new Error(`Die Datei stammt aus einem anderen Tool („${id}“). Dein Stand hier bleibt unverändert.`);
+  if(legacyOk&&legacyOk(o)) return o;
+  throw new Error(`Keine Datei des ${CIM_TOOLS[TOOL_ID].name}. Dein Stand hier bleibt unverändert.`);
+}
+// .md-Datei eines anderen Tools erkennen (Datenkommentar am Ende)
+function foreignMd(txt){
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&txt.includes("<!-- "+t.mark+":")) return id;
+  return null;
+}
+function rejectForeignMd(txt){
+  const id=foreignMd(txt);
+  if(id&&!txt.includes("<!-- "+CIM_TOOLS[TOOL_ID].mark+":")) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+}
+
 /* ================= Modell ================= */
 const TABS=[["projekt","1 · Projekt"],["plan","2 · Plan"],["hyp","3 · Hypothesen"],["sprints","4 · Sprints"],["gates","5 · Gates"],["auswertung","6 · Auswertung"],["export","7 · Export"]];
 const DECISIONS=["Go","Hold","Recycle","Pivot","Kill"];
@@ -465,7 +502,7 @@ function buildMd(){
     L.push("","| Should-meet | Gewicht | Score |","|---|---:|---:|"); S.should.forEach((c,k2)=>L.push(`| ${mdc(c.t)} | ${c.w} % | ${g.should[k2]||"–"} |`)); L.push("");});
   if(!S.stages.some(s=>S.gates[s.id]&&S.gates[s.id].decision)) L.push("Noch keine Gate-Entscheidung.","");
   L.push("---","","*Erstellt mit dem Agile-Stage-Gate-Planer (Cooper 2014/2016). Mermaid-Diagramme werden z. B. auf GitHub, in Obsidian und Notion direkt gerendert.*");
-  L.push("",`<!-- agile-stage-gate-data:${b64e(JSON.stringify({...S,tab:"auswertung"}))} -->`);
+  L.push("",`<!-- agile-stage-gate-data:${b64e(JSON.stringify(stampTool({...S,tab:"auswertung"})))} -->`);
   return L.join("\n");
 }
 const b64e=t=>btoa(unescape(encodeURIComponent(t)));
@@ -506,7 +543,7 @@ document.addEventListener("input",e=>{const el=e.target;
 });
 document.addEventListener("change",e=>{const el=e.target;
   if(el.dataset.b&&el.dataset.rr!==undefined&&(el.type==="number")) render();
-  if(el.id==="loadJson"&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const txt=String(r.result);const m=txt.match(/agile-stage-gate-data:([A-Za-z0-9+\/=]+)/);const d=JSON.parse(m?b64d(m[1]):txt);if(!d.stages)throw 0;S=d;S.tab="auswertung";save();render();flash("Projekt geladen ✓");}catch(err){flash("Datei konnte nicht gelesen werden.");}};r.readAsText(el.files[0]);el.value="";}
+  if(el.id==="loadJson"&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const txt=String(r.result);rejectForeignMd(txt);const m=txt.match(/agile-stage-gate-data:([A-Za-z0-9+\/=]+)/);const d=checkTool(JSON.parse(m?b64d(m[1]):txt),o=>!!o.stages);S=d;S.tab="auswertung";save();render();flash("Projekt geladen ✓");}catch(err){flash("Datei konnte nicht gelesen werden"+(err&&err.message?": "+err.message:"."));}};r.readAsText(el.files[0]);el.value="";}
 });
 document.addEventListener("click",async e=>{const t=e.target, ds=t.dataset||{};
   if(ds.tab){S.tab=ds.tab;save();render();return;}
@@ -524,7 +561,7 @@ document.addEventListener("click",async e=>{const t=e.target, ds=t.dataset||{};
   else if(ds.delsprint!==undefined){askConfirm(`Sprint ${+ds.delsprint+1} löschen?`,()=>{S.sprints.splice(+ds.delsprint,1);});return;}
   else if(act==="newp"){askConfirm("Neues Projekt anlegen? Der aktuelle Stand wird überschrieben – vorher ggf. als .json speichern.",()=>{S=freshProject();});return;}
   else if(act==="demo"){askConfirm("Beispielprojekt laden? Der aktuelle Stand wird überschrieben.",()=>{S=demo();});return;}
-  else if(act==="saveJson"){const ok=await saveFile(`${slug()}_agile-stage-gate.json`,JSON.stringify(S,null,1),"application/json");flash(ok?"Projektdatei gespeichert ✓":"Speichern nicht möglich.");return;}
+  else if(act==="saveJson"){const ok=await saveFile(`${slug()}_agile-stage-gate.json`,JSON.stringify(stampTool(S),null,1),"application/json");flash(ok?"Projektdatei gespeichert ✓":"Speichern nicht möglich.");return;}
   else if(act==="cy"){const f=window._cf;document.getElementById("confirm").innerHTML="";if(f){f();save();render();}return;}
   else if(act==="cn"){document.getElementById("confirm").innerHTML="";return;}
   else return;

@@ -163,7 +163,17 @@ function rejectForeignMd(txt){
   if(id&&!txt.includes("<!-- "+CIM_TOOLS[TOOL_ID].mark+":")) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
 }
 
-/* ===================== Inhalte (Kurs: Modul 2, Einheit 4, Folien 44–47, 65, 66) ===================== */
+/* ===================== Inhalte =====================
+   Kurs: Modul 2, Einheit 4 (Prof. Dr. Ellen Enkel), Folien 39, 44–47, 65, 66.
+   Paper: Enkel, E., Bell, J. & Hogenkamp, H. (2011): Open Innovation Maturity Framework.
+          International Journal of Innovation Management 15(6), 1161–1189, doi:10.1142/S1363919611003696
+          (Anhang: Leitfrage und Stufenleiter je Kriterium; hier ins Deutsche übertragen).
+   Stufenmodell: Enkel, E., Bogers, M. & Chesbrough, H. (2020): Exploring open innovation in the digital age:
+          A maturity model and future research directions. R&D Management 50(1), 161–168 (Folie 39). */
+const P11="Enkel, Bell & Hogenkamp 2011, Anhang";
+// Namen der fünf Reifegrade (Enkel et al. 2011: initial/arbitrary, repeatable, defined, managed, optimizing)
+const LVN=["Initial","Wiederholbar","Definiert","Gesteuert","Optimierend"];
+const LVN_EN=["initial/arbitrary","repeatable","defined","managed","optimizing"];
 const EL_COLORS=["#1f5f8b","#17918a","#c97a12"];
 const EL_NAMES=["Klima für Innovation","Partnerschaftsfähigkeiten","Interne Prozesse"];
 const GENERIC=[
@@ -180,50 +190,93 @@ const DIMQ={
   "Mindset":["Mindset: Suchen Mitarbeitende aktiv extern?","Folie 47"],
   "Reputation":["Zusammenarbeit: intensiv, standardisiert, bewertet?","Folie 47"],
   "Partnerauswahl":["Auswahl: Gibt es einen Partnerauswahlprozess?","Folie 47"],
-  "Training & Education":["Werden Mitarbeitende für Partnering geschult?","eigene Ergänzung"],
+  "Training & Education":["Partnering: Sind Mitarbeitende für Partnerschaften geschult?","Enkel et al. 2011 (nicht auf Folie 47)"],
   "Zentrale Koordination":["Koordination: Gibt es zentrale Unterstützung?","Folie 47"],
   "Ressourcen":["Ressourcen: Budget, Räume, Verrechnung?","Folie 47"],
   "Wissensmanagement":["Wissen: Wird externes Wissen absorbiert?","Folie 47"],
   "Legal & IP":["Recht und IP: Klare Regeln und Haltung?","Folie 47"]
 };
-// Reifegrad-Leitern aus Folie 65
+// Reifegrad-Leitern: k1 und k4 wörtlich Folie 65 (= Paper-Anhang), alle übrigen aus dem Paper-Anhang übertragen
 const LADDERS={
   k1:["OI wird in der Strategie nicht erwähnt","OI wird vom Management verbal unterstützt","OI ist in die Unternehmensstrategie integriert","OI-Strategie wird vom Management erklärt und gefördert","OI-Strategie wird vom Management vorgelebt"],
-  k4:["Keine Bewertung anhand von OI-Aktivitäten","Informelle Bewertung von OI-Initiativen","Bewertung teils an OI-Strategie und Zielen orientiert","Champions werden nach Zielen belohnt","OI-basierte Bewertung für alle, je Standort spezifiziert"]
+  k4:["Keine Bewertung anhand von OI-Aktivitäten","Informelle Bewertung von OI-Initiativen","Bewertung teils an OI-Strategie und Zielen orientiert","Champions werden nach Zielen belohnt","OI-basierte Bewertung für alle, je Standort spezifiziert"],
+  k2:["Derzeit keine Erfolgsgeschichten","Erfolge werden informell, mündlich weitergegeben","Einige Erfolgsgeschichten werden vom Management geteilt","Erfolgsgeschichten werden geregelt geteilt","Erfolgsgeschichten werden strategisch genutzt"],
+  k3:["Keine Ziele gesetzt","Ziele entstehen aus Initiativen unterer Ebenen","Ziele werden passend zur OI-Strategie gesetzt","Ziele werden für Mitarbeitende gesetzt und ihnen kommuniziert","Ziele werden für jede Aktivität laufend angepasst"],
+  k5:["Mitarbeitende ergreifen kaum Initiative","Einzelne Initiativen auf unteren Ebenen","Champions werden ernannt, um Unternehmertum vorzuleben","Champions fördern Unternehmertum aktiv","Mitarbeitende in allen Bereichen ergreifen Initiative"],
+  k6:["Externe Chancen werden zufällig entdeckt","Willkürliches Screening zum eigenen Vorteil","Champions übernehmen das Screening","Scouts, geführt von Champions","Alle Mitarbeitenden suchen laufend nach externen Chancen"],
+  p1:["Keine geregelte Zusammenarbeit","Mehrere informelle Partnerschaften zwischen Einzelpersonen","Viele Partnerschaften, wenig intensiv und kurz","Partnerschaften werden intensiver, dauerhafter und fokussierter","Intensität wird je Partnerschaft beurteilt und angepasst"],
+  p2:["Keine Standardisierung","Informeller Umgang mit Partnern, kein Plan vorab","Standard-Werkzeuge für Partnerschaften, klare Projektverantwortung","Die häufigsten Partnerschaften sind standardisiert","Balance zwischen Standard und projektspezifischem Plan"],
+  p3:["Zusammenarbeit beruht auf Sympathie","Fokus auf die eigene Zufriedenheit","Verhaltensregeln sind definiert","Management fördert Partnerzufriedenheit und die Nutzung der Regeln","Partnerzufriedenheit wird laufend gemessen"],
+  p4:["Willkürliche Partnerschaften","Fokus auf wenige, dominante Partnerschaftsformen","Verschiedene Formen mit bestehenden Partnern","Gezielte Formen, mehr Vielfalt auch mit neuen, kleinen und mittleren Partnern","Partnerschaften in allen Teilen der Wertschöpfungskette"],
+  p5:["Einmalige Kontakte","Wiederkehrende Kontakte zu mehreren Parteien","Bisherige Partner in einem Netzwerksystem gesammelt","Netzwerk wird um vielfältigere, neue Parteien erweitert","Netzwerk ist mit vielen anderen verknüpft und wird strategisch ausgebaut"],
+  p6:["Einzelne, opportunistische Initiativen, keine bewusste Auswahl","Auswahl nach Sympathie und früherer Zusammenarbeit","Auswahl auf Basis vorhandenen Wissens über (mögliche) Partner","Auswahl nach Vision und Strategie","Feste Auswahlkriterien auf Basis einer proaktiven Strategie"],
+  p7:["Keine Schulung","Fähigkeiten entstehen durch Erfahrung im Job, in interdisziplinären Teams","Champions zeigen beispielhaft den Umgang mit Partnern","Mitarbeitende werden gezielt im Partnering geschult","Mitarbeitende teilen laufend neue Fähigkeiten und Wissen über einzelne Partner"],
+  i1:["OI-Initiativen werden nicht berichtet","Direkte Vorgesetzte verfolgen die Initiativen","Alle OI-Initiativen werden an eine zentrale Stelle berichtet","Informationen werden gesammelt, extern ausgerichtete Initiativen verknüpft","Interne und externe Aktivitäten werden gesammelt und verknüpft"],
+  i2:["Initiativen werden informell kommuniziert","Kommunikation in kleinen Teams oder Gruppen","Kommunikation im Management über regelmäßige Meetings","Kommunikation über ein breit zugängliches Intranet","Eine zentrale Stelle bringt Mitarbeitende miteinander in Kontakt"],
+  i3:["Keine unterstützenden Einrichtungen","Einige Partner erhalten Zugang zu den Einrichtungen des anderen","Einrichtungen offen für neue und kleinere Partner","Gemeinsam genutzte Einrichtungen in intensiven Partnerschaften","Einrichtungen gehören dem Partnernetzwerk und werden von ihm gebaut"],
+  i4:["Zusagen nur auf Basis bestehender Beziehungen","Zusagen auf Basis von Reputation und Vertrauen","Management stellt Budget auf Anfrage bereit","Management stellt ein festes Budget bereit","OI-Mittel sind fester Bestandteil des Budgets"],
+  i5:["Kein Wissensaustausch","Wissen wird im Team geteilt","Unregelmäßiger Kontakt zwischen Abteilungen","Projektverantwortliche sorgen für Wissensaustausch","Wissen ist über eine Datenbank breit zugänglich"],
+  i6:["Nur individuelle Aufnahme","Informeller Austausch neuen Wissens und neuer Ideen","Mitarbeitende werden aktiv ermutigt, Wissen aufzunehmen und zu teilen","Wissensaustausch zwischen Abteilungen","Externes Wissen wird in Produkten und Organisation voll genutzt"],
+  i7:["Ergebnisse werden nicht erfasst","Ergebnisse werden „über den Zaun geworfen“","Die zuständige Führungskraft verfolgt den Fortschritt","Ein Prozess zur Verfolgung der Projektergebnisse entsteht","Ein Prozess verfolgt alle Ergebnisse"],
+  i8:["IP will alles für sich behalten","Wenig IP wird unter strengen Bedingungen abgegeben","Vertrauensbasierte Haltung von Recht und IP","Recht und IP werden zu langfristiger Sicht ermutigt","Fokus auf Win-win-Verträge"]
 };
-// [id, Element, Dimension, Kriterium (Folie 66), Original (Folie 45), wenig reif (Diary Com.), reif (Nokia)]
+// Leitfrage je Kriterium (Paper-Anhang, übertragen); die Leitfrage je Dimension bleibt Folie 47
+const KQ={
+  k1:"Ist OI Teil einer kommunizierten Strategie?",
+  k2:"Werden Beispiele gelungener OI in der Organisation kommuniziert?",
+  k3:"Gibt es kommunizierte Ziele, die zur OI-Strategie passen?",
+  k4:"Werden Mitarbeitende anhand von OI-Zielen bewertet und belohnt?",
+  k5:"Ergreifen Mitarbeitende Initiative und handeln unternehmerisch?",
+  k6:"Suchen Mitarbeitende das externe Umfeld nach neuen Chancen ab?",
+  p1:"Wie viel Wissen tauscht ihr wie oft mit Partnern aus?",
+  p2:"Wie standardisiert ist euer Partnerschaftsprozess?",
+  p3:"Achtet ihr gezielt auf die Zufriedenheit eurer Partner?",
+  p4:"Könnt ihr mit verschiedenen Partnern und in verschiedenen Partnerschaftsformen arbeiten?",
+  p5:"Habt ihr ein Netzwerk aus vielfältigen Kontakten und (möglichen) Partnern aufgebaut?",
+  p6:"Wie strukturiert ist eure Partnerauswahl?",
+  p7:"Sind Mitarbeitende geschult, Partnerschaften zu starten, zu führen und zu beenden?",
+  i1:"Werden OI-Aktivitäten an eine zentrale Stelle berichtet?",
+  i2:"Werden OI-Aktivitäten in der ganzen Organisation kommuniziert?",
+  i3:"Könnt ihr OI-Aktivitäten in gemeinsam genutzten Einrichtungen ermöglichen?",
+  i4:"Haben Mitarbeitende Mittel, um Zusagen zu machen und Vereinbarungen einzugehen?",
+  i5:"Können Mitarbeitende Wissen aus OI-Aktivitäten teilen und darauf zugreifen?",
+  i6:"Können Mitarbeitende das Wissen aus OI verwerten?",
+  i7:"Könnt ihr den Fortschritt der Ergebnisse in der ganzen Organisation verfolgen?",
+  i8:"Zeigen Rechts- und IP-Abteilung eine offene Haltung?"
+};
+// [id, Element, Dimension, Kriterium (eindeutiger Name fürs Spinnendiagramm), Original (Folie 45 = Paper), wenig reif (Diary Com.), reif (Nokia), Name auf Folie 66]
 const BASE=[
-  ["k1",0,"Leadership","Klare Strategie","Clear strategy",2,4],
-  ["k2",0,"Leadership","Erfolgsgeschichten","Communication of success stories",1,4],
-  ["k3",0,"Incentives","Klare Ziele","Clear targets",1,3],
-  ["k4",0,"Incentives","Bewertung","Assessment",2,3],
-  ["k5",0,"Mindset","Eigeninitiative","Initiative taking",3,2],
-  ["k6",0,"Mindset","Externes Screening","Screening",3,4],
-  ["p1",1,"Reputation","Intensität","Intensity of collaboration",3,4],
-  ["p2",1,"Reputation","Standardisierung","Standardization",1,4],
-  ["p3",1,"Reputation","Partnerzufriedenheit","Partner satisfaction",4,4],
-  ["p4",1,"Partnerauswahl","Vielfalt","Diversity of collaboration",2,3],
-  ["p5",1,"Partnerauswahl","Netzwerkaufbau","Network building",2,4],
-  ["p6",1,"Partnerauswahl","Auswahlprozess","Selection process",2,4],
-  ["p7",1,"Training & Education","Partnering","Partnering",2,4],
-  ["i1",2,"Zentrale Koordination","Informationsbeschaffung","Information gathering",2,2],
-  ["i2",2,"Zentrale Koordination","Kommunikation","Communication",1,4],
-  ["i3",2,"Ressourcen","Innovationsräume","Innovation facilities",2,4],
-  ["i4",2,"Ressourcen","Verrechnung","Transaction currency",3,3],
-  ["i5",2,"Wissensmanagement","Teilen","Knowledge sharing",3,3],
-  ["i6",2,"Wissensmanagement","Absorption","Knowledge absorption",2,3],
-  ["i7",2,"Wissensmanagement","Monitoring","Monitoring results",3,3],
-  ["i8",2,"Legal & IP","Haltung","Attitude Legal & IP system",2,5]
+  ["k1",0,"Leadership","OI-Strategie","Clear strategy",2,4,"Klare Strategie"],
+  ["k2",0,"Leadership","Erfolgsgeschichten","Communication of success stories",1,4,"Erfolgsgeschichten"],
+  ["k3",0,"Incentives","OI-Ziele","Clear targets",1,3,"Klare Ziele"],
+  ["k4",0,"Incentives","Bewertung & Belohnung","Assessment",2,3,"Bewertung"],
+  ["k5",0,"Mindset","Eigeninitiative","Initiative taking",3,2,"Eigeninitiative"],
+  ["k6",0,"Mindset","Externes Screening","Screening",3,4,"Externes Screening"],
+  ["p1",1,"Reputation","Intensität der Zusammenarbeit","Intensity of collaboration",3,4,"Intensität"],
+  ["p2",1,"Reputation","Standardisierte Partnerschaften","Standardization",1,4,"Standardisierung"],
+  ["p3",1,"Reputation","Partnerzufriedenheit","Partner satisfaction",4,4,"Partnerzufriedenheit"],
+  ["p4",1,"Partnerauswahl","Partnervielfalt","Diversity of collaboration",2,3,"Vielfalt"],
+  ["p5",1,"Partnerauswahl","Netzwerkaufbau","Network building",2,4,"Netzwerkaufbau"],
+  ["p6",1,"Partnerauswahl","Partnerauswahl-Prozess","Selection process",2,4,"Auswahlprozess"],
+  ["p7",1,"Training & Education","Partnering-Training","Partnering",2,4,"Partnering"],
+  ["i1",2,"Zentrale Koordination","Zentrales Reporting","Information gathering",2,2,"Informationsbeschaffung"],
+  ["i2",2,"Zentrale Koordination","Interne Kommunikation","Communication",1,4,"Kommunikation"],
+  ["i3",2,"Ressourcen","Gemeinsame Einrichtungen","Innovation facilities",2,4,"Innovationsräume"],
+  ["i4",2,"Ressourcen","Budget für Zusagen","Transaction currency",3,3,"Verrechnung"],
+  ["i5",2,"Wissensmanagement","Wissen teilen","Knowledge sharing",3,3,"Teilen"],
+  ["i6",2,"Wissensmanagement","Wissen nutzen","Knowledge absorption",2,3,"Absorption"],
+  ["i7",2,"Wissensmanagement","Ergebnis-Monitoring","Monitoring results",3,3,"Monitoring"],
+  ["i8",2,"Legal & IP","Offenheit Legal & IP","Attitude Legal & IP system",2,5,"Haltung"]
 ];
-const ORIG=Object.fromEntries(BASE.map(([id,el,dim,t,en,lo,hi])=>[id,{id,el,dim,t,en,lo,hi,q:DIMQ[dim][0],qsrc:DIMQ[dim][1],lv:(LADDERS[id]||GENERIC).slice(),lvsrc:LADDERS[id]?"Folie 65":"allgemeine Skala"}]));
-const REFS={low:{t:"Wenig reif (Diary Com.)",k:"lo",c:"#b23b3b"},high:{t:"Reif (Nokia)",k:"hi",c:"#2e7d4f"}};
+const ORIG=Object.fromEntries(BASE.map(([id,el,dim,t,en,lo,hi,fl])=>[id,{id,el,dim,t,en,lo,hi,fl,q:DIMQ[dim][0],qsrc:DIMQ[dim][1],kq:KQ[id]||"",lv:(LADDERS[id]||GENERIC).slice(),lvsrc:id==="k1"||id==="k4"?"Folie 65 · "+P11:LADDERS[id]?P11:"allgemeine Skala"}]));
+const REFS={low:{t:"Wenig reif (Folie 45: Diary Com.)",k:"lo",c:"#b23b3b"},high:{t:"Reif (Folie 45: Nokia)",k:"hi",c:"#2e7d4f"}};
 const TYPES=[["","– offen –"],["defender","Defender – selektiv öffnen"],["analyzer","Analyzer – gezielt öffnen"],["prospector","Prospector – breit öffnen"]];
-const SOURCES="Open-Innovation-Maturity-Tool (Lehrstuhl ABWL & Mobilität, Universität Duisburg-Essen); Maturity-Framework Enkel, Chesbrough & Bogers 2022";
+const SOURCES="Open-Innovation-Maturity-Tool (Lehrstuhl ABWL & Mobilität, Universität Duisburg-Essen; CIM Modul 2, Einheit 4, Folien 44–47, 65, 66); Enkel, Bell & Hogenkamp (2011): Open Innovation Maturity Framework, Int. Journal of Innovation Management 15(6), 1161–1189; Stufenmodell Enkel, Bogers & Chesbrough (2020), R&D Management 50(1), 161–168 (Folie 39 nennt 2022)";
 
 /* ===================== Zustand ===================== */
 const KEY="maturitaets-profil-v1";
 const blankScore=()=>({ist:"",soll:"",rel:false,note:"",mass:""});
-const fromOrig=id=>{const o=ORIG[id]; return {id,el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice(),...blankScore()};};
+const fromOrig=id=>{const o=ORIG[id]; return {id,el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,kq:o.kq,lv:o.lv.slice(),...blankScore()};};
 function fresh(){
   return {step:0,
     p:{firma:"",einheit:"",date:new Date().toISOString().slice(0,10),wer:"",typ:"",anlass:"",fazit:""},
@@ -234,10 +287,14 @@ function fresh(){
 function normItem(x){
   const base=ORIG[x&&x.id]?fromOrig(x.id):{id:"c"+Math.random().toString(36).slice(2,9),el:0,dim:"Neue Dimension",t:"Neues Kriterium",en:"",q:"",lv:GENERIC.slice(),...blankScore()};
   const r=Object.assign(base,x||{});
+  // ältere Dateien: Folienname, allgemeine Skala und fehlende Kriteriumsfrage auf den neuen Stand heben (eigene Änderungen bleiben)
+  const o=ORIG[r.id];
+  if(o&&x){ if(r.t===o.fl) r.t=o.t; if(!("kq" in x)) r.kq=o.kq; if(Array.isArray(x.lv)&&x.lv.every((v,i)=>v===GENERIC[i])) r.lv=o.lv.slice();
+    if(r.dim==="Training & Education"&&r.q==="Werden Mitarbeitende für Partnering geschult?") r.q=o.q; }
   r.el=Math.min(2,Math.max(0,+r.el||0));
   r.lv=Array.from({length:5},(_,i)=>String((Array.isArray(r.lv)?r.lv[i]:"")??""));
   ["ist","soll"].forEach(k=>{ r[k]=["1","2","3","4","5"].includes(String(r[k]))?String(r[k]):""; });
-  r.rel=!!r.rel; ["t","en","q","dim","note","mass"].forEach(k=>r[k]=String(r[k]??""));
+  r.rel=!!r.rel; ["t","en","q","kq","dim","note","mass"].forEach(k=>r[k]=String(r[k]??""));
   return r;
 }
 function normalize(o){
@@ -271,7 +328,7 @@ const elColor=i=>EL_COLORS[i]||"#888";
 function dimsOf(el){ const d=[]; S.items.forEach(it=>{ if(it.el===el&&!d.includes(it.dim)) d.push(it.dim); }); return d; }
 function avg(list,k){ const v=list.map(x=>num(x[k])).filter(x=>x!==null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
 function lvText(it,v){ const n=num(v); return n?it.lv[n-1]||"":""; }
-function isEdited(it){ const o=ORIG[it.id]; if(!o) return false; return it.t!==o.t||it.q!==o.q||it.dim!==o.dim||it.en!==o.en||it.lv.some((x,i)=>x!==o.lv[i]); }
+function isEdited(it){ const o=ORIG[it.id]; if(!o) return false; return it.t!==o.t||it.q!==o.q||(it.kq||"")!==o.kq||it.dim!==o.dim||it.en!==o.en||it.lv.some((x,i)=>x!==o.lv[i]); }
 const isGeneric=it=>it.lv.every((x,i)=>x===GENERIC[i]);
 const isCustom=it=>!ORIG[it.id];
 const textsChanged=()=>S.items.some(it=>isCustom(it)||isEdited(it))||S.els.some((x,i)=>x!==EL_NAMES[i])||BASE.some(b=>!S.items.find(it=>it.id===b[0]));
@@ -401,15 +458,16 @@ function buildMd(){
   if(other.length){ L.push("**Weitere Lücken (nicht priorisiert):** "+other.map(it=>`${it.t} (+${gap(it)})`).join(", "),""); }
   if(has(p.fazit)) L.push("## Fazit","",p.fazit.trim(),"");
   L.push("## Verwendeter Kriterienkatalog","");
-  L.push(`Allgemeine Stufenskala (eigene Formulierung, gilt für alle Kriterien ohne eigene Leiter): ${GENERIC.map((x,i)=>`${i+1} = ${x}`).join(" · ")}.`,"");
+  L.push(`Reifegrade: ${LVN.map((x,i)=>`${i+1} ${x} (${LVN_EN[i]})`).join(" · ")}. Stufenleitern und Kriteriumsfragen nach Enkel, Bell & Hogenkamp (2011), Anhang, übertragen; „Klare Strategie“ und „Bewertung“ wörtlich Folie 65. Leitfragen je Dimension Folie 47.`,"");
+  if(S.items.some(isGeneric)) L.push(`Allgemeine Stufenskala (eigene Formulierung): ${GENERIC.map((x,i)=>`${i+1} = ${x}`).join(" · ")}.`,"");
   [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el); if(!X.length) return;
-    L.push(`### ${S.els[el]}`,"","| Dimension · Leitfrage | Kriterium (Original) | Stufen | Stand |","|---|---|---|---|");
-    X.forEach(it=>L.push(`| ${mdc(it.dim)}${has(it.q)?" · "+mdc(it.q):""} | ${mdc(it.t)}${has(it.en)?" ("+mdc(it.en)+")":""} | ${isGeneric(it)?"allgemeine Skala":it.lv.map((x,i)=>`${i+1} ${mdc(x)}`).join("<br>")} | ${isCustom(it)?"eigenes Kriterium":isEdited(it)?"bearbeitet":"Folienstand"} |`));
+    L.push(`### ${S.els[el]}`,"","| Dimension · Leitfrage | Kriterium (Original · Folie 66) · Leitfrage | Stufen | Stand |","|---|---|---|---|");
+    X.forEach(it=>L.push(`| ${mdc(it.dim)}${has(it.q)?" · "+mdc(it.q):""} | ${mdc(it.t)}${has(it.en)?" ("+mdc(it.en)+(ORIG[it.id]&&ORIG[it.id].fl!==it.t?" · Folie 66: "+mdc(ORIG[it.id].fl):"")+")":""}${has(it.kq)?"<br>"+mdc(it.kq):""} | ${isGeneric(it)?"allgemeine Skala":it.lv.map((x,i)=>`${i+1} ${mdc(x)}`).join("<br>")} | ${isCustom(it)?"eigenes Kriterium":isEdited(it)?"bearbeitet":"Original"} |`));
     L.push(""); });
   const open=[0,1,2,3,4].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>`${stepName(i)}: ${h.t}`));
   L.push("## Plausibilitätscheck","");
   if(open.length) open.forEach(x=>L.push("- "+x)); else L.push("Keine offenen Punkte.");
-  L.push("","---","",`*Erstellt mit dem Tool „Maturitätsprofil Open Innovation“ (CIM Modul 2, Einheit 4). Kriterien nach ${SOURCES}; Leitfragen Folie 47, Reifegrad-Leitern Folie 65. Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) von Folie 45 abgelesen (ganzzahlig, ca.).*`);
+  L.push("","---","",`*Erstellt mit dem Tool „Maturitätsprofil Open Innovation“ (CIM Modul 2, Einheit 4). Kriterien nach ${SOURCES}. Leitfragen je Dimension Folie 47; Stufenleitern Folie 65 und Paper-Anhang. Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) von Folie 45 abgelesen (ganzzahlig, ca.).*`);
   L.push("",`<!-- maturity-data:${b64e(JSON.stringify(stampTool({...S,step:0})))} -->`);
   return L.join("\n");
 }
@@ -430,7 +488,7 @@ function nav(){
 function editBar(){
   if(!EDIT) return "";
   return `<div class="editbar"><b>Bearbeitungsmodus:</b> Namen, Leitfragen und Stufentexte direkt ändern, Kriterien und Dimensionen hinzufügen oder löschen. Änderungen werden mit dem Ergebnis gespeichert (.json / .md). <span class="badge ed">bearbeitet</span> = weicht vom Folienstand ab.
-  <div class="row-actions" style="margin:8px 0 0"><button class="btn ghost sm" id="resettexts">Alle Texte auf Folienstand zurücksetzen</button><span class="small">Bewertungen bleiben erhalten.</span></div></div>`;
+  <div class="row-actions" style="margin:8px 0 0"><button class="btn ghost sm" id="resettexts">Alle Texte auf Originalstand (Folien und Paper) zurücksetzen</button><span class="small">Bewertungen bleiben erhalten.</span></div></div>`;
 }
 function vEinheit(){
   return `${editBar()}<div class="card"><h2>Einheit & Kontext</h2><p class="hint">Das Maturity-Tool wird pro Standort, Business Unit oder Team eingesetzt. Ergebnis: Spinnendiagramm, Ist-Profil gegen Ziel (Folie 44).</p>
@@ -443,7 +501,7 @@ function vEinheit(){
   <label>Strategietyp als Ziel-Archetyp <span class="small">– Miles & Snow, Folien 29, 37</span></label>${sel("p.typ",TYPES)}
   <label>Anlass / Ziel der Einschätzung</label>${ta("p.anlass","Warum jetzt? Welche OI-Vorhaben stehen an?")}
   <div class="stageinfo"><b>So geht's</b><ul>
-    <li>Schritte 2–4: je Kriterium die <b>Ist</b>-Stufe (heute) und die <b>Soll</b>-Stufe (passend zur Strategie) wählen. Stufe 1 = wenig reif, 5 = reif.</li>
+    <li>Schritte 2–4: je Kriterium die <b>Ist</b>-Stufe (heute) und die <b>Soll</b>-Stufe (passend zur Strategie) wählen. Stufe 1 = Initial (wenig reif) … 5 = Optimierend (reif), nach Enkel, Bell & Hogenkamp 2011.</li>
     <li>Schritt 5: Profil gegen die Beispiele „wenig reif“ und „reif“ von Folie 45 legen und die <b>strategisch relevanten</b> Lücken mit Maßnahmen markieren.</li>
     <li>Alle Texte sind änderbar: oben auf <b>Texte bearbeiten</b> klicken.</li>
   </ul></div>
@@ -455,19 +513,20 @@ function critHtml(it,idx){
   if(EDIT){
     return `<div class="crit editing">
       <div class="grid2"><div><label style="margin-top:0">Kriterium</label>${inp(`items.${idx}.t`,"Name")}</div><div><label style="margin-top:0">Original / Untertitel</label>${inp(`items.${idx}.en`,"optional")}</div></div>
+      <label>Leitfrage des Kriteriums</label>${inp(`items.${idx}.kq`,"optional")}
       <label>Stufentexte 1–5 ${badges}</label>
-      <div class="ladder">${it.lv.map((x,i)=>`<div class="lv"><b>${i+1}</b><textarea data-k="items.${idx}.lv.${i}">${esc(x)}</textarea></div>`).join("")}</div>
-      <div class="row-actions" style="margin:8px 0 0">${o&&ed?`<button class="btn ghost sm" data-resi="${idx}">↺ Folienstand</button>`:""}<button class="btn ghost sm" data-gen="${idx}">Allgemeine Skala einsetzen</button><button class="btn ghost sm" data-deli="${idx}" style="color:var(--kill);border-color:var(--kill)">Kriterium löschen</button></div>
+      <div class="ladder">${it.lv.map((x,i)=>`<div class="lv"><b>${i+1} ${LVN[i]}</b><textarea data-k="items.${idx}.lv.${i}">${esc(x)}</textarea></div>`).join("")}</div>
+      <div class="row-actions" style="margin:8px 0 0">${o&&ed?`<button class="btn ghost sm" data-resi="${idx}">↺ Originalstand</button>`:""}<button class="btn ghost sm" data-gen="${idx}">Allgemeine Skala einsetzen</button><button class="btn ghost sm" data-deli="${idx}" style="color:var(--kill);border-color:var(--kill)">Kriterium löschen</button></div>
     </div>`;
   }
   const ist=num(it.ist), soll=num(it.soll), g=gap(it);
-  const opts=[["","–","nicht eingeschätzt"],...[1,2,3,4,5].map(n=>[String(n),String(n),it.lv[n-1]])];
+  const opts=[["","–","nicht eingeschätzt"],...[1,2,3,4,5].map(n=>[String(n),String(n),LVN[n-1]+": "+it.lv[n-1]])];
   return `<div class="crit">
-    <div class="top"><div><span class="name">${esc(it.t)}</span>${has(it.en)?`<span class="en">${esc(it.en)}</span>`:""}${badges}</div>
+    <div class="top"><div><span class="name">${esc(it.t)}</span>${has(it.en)?`<span class="en">${esc(it.en)}</span>`:""}${o&&o.fl!==it.t?`<span class="en">· Folie 66: ${esc(o.fl)}</span>`:""}${badges}${has(it.kq)?`<div class="small" style="margin-top:3px">${esc(it.kq)}</div>`:""}</div>
     <div class="mono small">${g===null?"":g>0?`Lücke +${g}`:g===0?"keine Lücke":`Soll < Ist (${g})`}</div></div>
     <div class="rate"><div><span class="lbl">Ist</span>${seg(`items.${idx}.ist`,opts)}</div><div><span class="lbl">Soll</span>${seg(`items.${idx}.soll`,opts,"soll")}</div></div>
     <details ${!isGeneric(it)||ist||soll?"open":""}><summary>Stufen</summary>
-    <div class="ladder">${it.lv.map((x,i)=>`<div class="lv ${ist===i+1?"ist":""} ${soll===i+1?"soll":""}"><b>${i+1}${ist===i+1?" · Ist":""}${soll===i+1?" · Soll":""}</b>${esc(x)}</div>`).join("")}</div></details>
+    <div class="ladder">${it.lv.map((x,i)=>`<div class="lv ${ist===i+1?"ist":""} ${soll===i+1?"soll":""}"><b>${i+1} ${LVN[i]}${ist===i+1?" · Ist":""}${soll===i+1?" · Soll":""}</b>${esc(x)}</div>`).join("")}</div></details>
     <input data-k="items.${idx}.note" value="${esc(it.note)}" placeholder="Begründung / Beleg (optional)" style="margin-top:8px">
   </div>`;
 }
@@ -475,7 +534,7 @@ function vElement(el){
   const dims=dimsOf(el);
   let h=`${editBar()}<div class="card" style="border-top:4px solid ${elColor(el)}">`;
   h+=EDIT?`<label style="margin-top:0">Element</label><input data-elname="${el}" value="${esc(S.els[el])}">`:`<h2>${esc(S.els[el])}</h2>`;
-  h+=`<p class="hint">Je Kriterium Ist- und Soll-Stufe wählen. Stufe 1 = wenig reif, 5 = reif. Fahre über eine Zahl, um den Stufentext zu sehen.</p>`;
+  h+=`<p class="hint">Je Kriterium Ist- und Soll-Stufe wählen. Stufen nach Enkel et al. 2011: 1 Initial · 2 Wiederholbar · 3 Definiert · 4 Gesteuert · 5 Optimierend. Fahre über eine Zahl, um den Stufentext zu sehen.</p>`;
   if(!dims.length) h+=`<p class="small">Keine Kriterien in diesem Element.</p>`;
   dims.forEach(d=>{
     const items=S.items.map((it,i)=>[it,i]).filter(([it])=>it.el===el&&it.dim===d);
@@ -533,7 +592,7 @@ function rerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
 function newItem(el,dim,q){ return normItem({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),el,dim,t:"Neues Kriterium",en:"",q:q||"",lv:GENERIC.slice()}); }
 function resetTexts(){
   // vorhandene Originalkriterien zurücksetzen, fehlende wieder einfügen, eigene Kriterien bleiben
-  S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ Object.assign(it,{el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice()}); } });
+  S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ Object.assign(it,{el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,kq:o.kq,lv:o.lv.slice()}); } });
   BASE.forEach((b,k)=>{ if(!S.items.find(it=>it.id===b[0])){ const prev=k>0?S.items.findIndex(it=>it.id===BASE[k-1][0]):-1; S.items.splice(prev+1,0,fromOrig(b[0])); } });
   S.els=EL_NAMES.slice(); sortItems();
 }
@@ -550,10 +609,10 @@ document.addEventListener("click",e=>{
     const lastIdx=S.items.map((it,i)=>it.el===el?i:-1).filter(i=>i>=0).at(-1);
     S.items.splice(lastIdx===undefined?S.items.length:lastIdx+1,0,newItem(el,n,"")); sortItems(); save(); rerender(); return; }
   if(d.deli!==undefined){ const i=+d.deli; if(S.items.length<=3){ flash("Mindestens drei Kriterien behalten – sonst gibt es kein Profil."); return; }
-    const it=S.items[i]; S.items.splice(i,1); save(); rerender(); flash(`„${it.t}“ gelöscht${ORIG[it.id]?" – „Alle Texte auf Folienstand“ holt es zurück":""}.`); return; }
-  if(d.resi!==undefined){ const it=S.items[+d.resi], o=ORIG[it.id]; Object.assign(it,{dim:o.dim,t:o.t,en:o.en,q:o.q,lv:o.lv.slice()}); sortItems(); save(); rerender(); return; }
+    const it=S.items[i]; S.items.splice(i,1); save(); rerender(); flash(`„${it.t}“ gelöscht${ORIG[it.id]?" – „Alle Texte auf Originalstand“ holt es zurück":""}.`); return; }
+  if(d.resi!==undefined){ const it=S.items[+d.resi], o=ORIG[it.id]; Object.assign(it,{dim:o.dim,t:o.t,en:o.en,q:o.q,kq:o.kq,lv:o.lv.slice()}); sortItems(); save(); rerender(); return; }
   if(d.gen!==undefined){ S.items[+d.gen].lv=GENERIC.slice(); save(); rerender(); return; }
-  if(id==="resettexts"){ resetTexts(); save(); rerender(); flash("Texte auf Folienstand zurückgesetzt ✓"); return; }
+  if(id==="resettexts"){ resetTexts(); save(); rerender(); flash("Texte auf Originalstand zurückgesetzt ✓"); return; }
   if(id==="sollhigh"){ let n=0; S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ it.soll=String(o.hi); n++; } }); save(); rerender(); const p=document.getElementById("ptoast"); if(p) p.textContent=`Soll für ${n} Kriterien übernommen – bitte zur Strategie passend nachjustieren.`; return; }
   if(id==="example"){ S=normalize(JSON.parse(JSON.stringify(EXAMPLE))); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Beispiel geladen ✓"); return; }
   if(id==="reset"){ const ra=t.closest(".row-actions"); ra.innerHTML=`<span>Alle Eingaben löschen? Geänderte Texte bleiben erhalten.</span><button class="btn" id="resetyes" style="background:var(--kill);border-color:var(--kill)">Ja, löschen</button><button class="btn ghost" id="resetno">Abbrechen</button>`; return; }

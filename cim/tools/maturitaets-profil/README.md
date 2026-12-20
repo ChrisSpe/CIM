@@ -1,7 +1,7 @@
 # Maturitätsprofil Open Innovation
 
-**Kursbezug:** CIM Modul 2, Einheit 4 – Innovationsstrategie und Open-Innovation-Maturität (Prof. Dr. Ellen Enkel), Foliensatz 4, Folien 44–47, 65, 66
-**Stand:** 2026-12-15
+**Kursbezug:** CIM Modul 2, Einheit 4 – Innovationsstrategie und Open-Innovation-Maturität (Prof. Dr. Ellen Enkel), Foliensatz 4, Folien 39, 44–47, 65, 66; dazu das Originalpaper Enkel, Bell & Hogenkamp (2011)
+**Stand:** 2026-12-20
 
 ## Zweck
 
@@ -20,7 +20,7 @@ Leitfrage der Folie: *Wo liegen Lücken – und welche sind für unsere Strategi
 | 5. Profil & Lücken | Spinnendiagramm (Ist, Soll, „wenig reif“, „reif“), Lückentabelle, strategisch relevante Lücken markieren und mit Maßnahme versehen, Balken je Dimension |
 | 6. Ergebnis | Kennzahlen je Element, Fazit, Plausibilitätscheck, Export |
 
-**Texte bearbeiten:** Über den Knopf oben lassen sich alle Texte ändern, also Element- und Dimensionsnamen, Leitfragen, Kriteriennamen und die fünf Stufentexte. Kriterien und Dimensionen kann man hinzufügen oder löschen. Geänderte Kriterien sind als *bearbeitet* markiert. „Alle Texte auf Folienstand zurücksetzen“ stellt die Originaltexte und gelöschte Folienkriterien wieder her; Bewertungen und eigene Kriterien bleiben erhalten. Die Texte werden mit dem Ergebnis gespeichert.
+**Texte bearbeiten:** Über den Knopf oben lassen sich alle Texte ändern, also Element- und Dimensionsnamen, Leitfragen, Kriteriennamen und die fünf Stufentexte. Kriterien und Dimensionen kann man hinzufügen oder löschen. Geänderte Kriterien sind als *bearbeitet* markiert. „Alle Texte auf Originalstand (Folien und Paper) zurücksetzen“ stellt die Originaltexte und gelöschte Folienkriterien wieder her; Bewertungen und eigene Kriterien bleiben erhalten. Die Texte werden mit dem Ergebnis gespeichert.
 
 **Beispiel laden** füllt ein fiktives Beispiel (Maschinenbauer, Analyzer, OI-Pilot zu Predictive Maintenance).
 
@@ -28,11 +28,14 @@ Leitfrage der Folie: *Wo liegen Lücken – und welche sind für unsere Strategi
 
 | Inhalt | Quelle |
 |---|---|
-| Elemente, Dimensionen, 21 Kriterien | Folie 44 und 66 (Teilelemente); englische Originalbezeichnungen aus Folie 45 |
-| Leitfragen je Dimension | Folie 47 (Maturity-Schnellcheck); Training & Education: eigene Ergänzung |
-| Reifegrad-Leitern „Klare Strategie“ und „Bewertung“ | Folie 65 |
-| Stufentexte aller übrigen Kriterien | allgemeine Skala, eigene Formulierung (1 nicht vorhanden … 5 gelebt und weiterentwickelt), anpassbar |
-| Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) | Folie 45, Werte aus den Spinnendiagrammen abgelesen (ganzzahlig, ca.) |
+| Elemente, Dimensionen, 21 Kriterien | Folie 44 und 66 (Teilelemente); englische Originalbezeichnungen aus Folie 45 und Paper |
+| Namen im Spinnendiagramm | eindeutige Kurznamen nach der Leitfrage im Paper (z. B. *Transaction currency* = „Budget für Zusagen“, *Information gathering* = „Zentrales Reporting“); der Name auf Folie 66 steht beim Kriterium dabei |
+| Leitfragen je Dimension | Folie 47 (Maturity-Schnellcheck); Training & Education: aus dem Paper |
+| Leitfrage je Kriterium | Paper, Anhang (übertragen) |
+| Reifegrad-Leitern „Klare Strategie“ und „Bewertung“ | Folie 65 (wortgleich mit dem Paper) |
+| Reifegrad-Leitern aller übrigen Kriterien | Paper, Anhang (übertragen) |
+| Namen der Reifegrade | Paper: 1 Initial, 2 Wiederholbar, 3 Definiert, 4 Gesteuert, 5 Optimierend (initial/arbitrary, repeatable, defined, managed, optimizing) |
+| Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) | Folie 45, Werte aus den Spinnendiagrammen abgelesen (ganzzahlig, ca.); im Paper anonymisiert als Food Com (unreif), Research Com (halbreif), TeleCom (reif) |
 | Strategietyp-Fit | Folie 37: Defender selektiv, Analyzer gezielt, Prospector breit öffnen |
 
 ## Speichern, Laden, Formate
@@ -50,3 +53,8 @@ Der Entwurf bleibt zusätzlich im Browser gespeichert (localStorage). „Neue Ei
 
 - Die Hinweis-Regeln (z. B. zu viele relevante Lücken, Soll unter Ist, Strategietyp-Fit) sind eigene Setzungen auf Basis der Kursinhalte.
 - Das Diagramm startet im Zentrum bei 0, damit nicht bewertete Kriterien erkennbar bleiben; auf Folie 45 liegt Stufe 1 im Zentrum.
+
+## Literatur
+
+- Enkel, E., Bell, J. & Hogenkamp, H. (2011): Open Innovation Maturity Framework. *International Journal of Innovation Management* 15(6), 1161–1189. doi:10.1142/S1363919611003696
+- Enkel, E., Bogers, M. & Chesbrough, H. (2020): Exploring open innovation in the digital age: A maturity model and future research directions. *R&D Management* 50(1), 161–168. (Sechs Stufen von Folie 39; die Folie nennt 2022.)

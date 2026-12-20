@@ -76,6 +76,43 @@
   <main id="view"></main>
 </div>
 <script>
+const TOOL_ID="broering-arbeitsblaetter";
+/* ===== Dateikennung: Welches CIM-Tool hat die Datei erzeugt? =====
+   Neue Dateien tragen "tool": "<id>". Ältere Dateien ohne Kennung werden an ihren
+   typischen Feldern erkannt und weiter geladen, wenn sie zu diesem Tool passen. */
+const CIM_TOOLS={
+  "stage-gate-assistent":{name:"Stage-Gate-Assistent",mark:"stage-gate-data",is:o=>!!o.p&&!!o.d&&("gate" in o)&&Array.isArray(o.must)},
+  "agile-stage-gate-planer":{name:"Agile-Stage-Gate-Planer",mark:"agile-stage-gate-data",is:o=>Array.isArray(o.stages)},
+  "broering-arbeitsblaetter":{name:"Bröring-Arbeitsblätter",mark:"broering-sheets-data",is:o=>Array.isArray(o.partial)||!!(o.tpm||o.epm||o.vpc)},
+  "cross-industry-assistent":{name:"Cross-Industry-Assistent",mark:"cross-industry-data",is:o=>!!o.p&&(Array.isArray(o.br)||Array.isArray(o.ideas)||!!o.pi)},
+  "maturitaets-profil":{name:"Maturitätsprofil Open Innovation",mark:"maturity-data",is:o=>!!o.p&&Array.isArray(o.items)}
+};
+const stampTool=o=>Object.assign({tool:TOOL_ID},o,{tool:TOOL_ID});
+function toolOf(o){
+  if(o&&typeof o.tool==="string"&&o.tool) return o.tool;
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&t.is(o)) return id;
+  return CIM_TOOLS[TOOL_ID].is(o)?TOOL_ID:null;
+}
+// legacyOk: bisherige Prüfung des Tools, damit ältere eigene Dateien weiter funktionieren
+function checkTool(o,legacyOk){
+  if(!o||typeof o!=="object"||Array.isArray(o)) throw new Error("Keine Projektdatei.");
+  const id=toolOf(o);
+  if(id===TOOL_ID) return o;
+  if(id&&CIM_TOOLS[id]) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+  if(id) throw new Error(`Die Datei stammt aus einem anderen Tool („${id}“). Dein Stand hier bleibt unverändert.`);
+  if(legacyOk&&legacyOk(o)) return o;
+  throw new Error(`Keine Datei des ${CIM_TOOLS[TOOL_ID].name}. Dein Stand hier bleibt unverändert.`);
+}
+// .md-Datei eines anderen Tools erkennen (Datenkommentar am Ende)
+function foreignMd(txt){
+  for(const [id,t] of Object.entries(CIM_TOOLS)) if(id!==TOOL_ID&&txt.includes("<!-- "+t.mark+":")) return id;
+  return null;
+}
+function rejectForeignMd(txt){
+  const id=foreignMd(txt);
+  if(id&&!txt.includes("<!-- "+CIM_TOOLS[TOOL_ID].mark+":")) throw new Error(`Die Datei gehört zum ${CIM_TOOLS[id].name} – bitte dort laden. Dein Stand hier bleibt unverändert.`);
+}
+
 /* ===================== Modell ===================== */
 const TABS=[["projekt","Projekt"],["tpm","1 · Technologie-Produkt-Markt"],["vpc","2 · Value Proposition Canvas"],["epm","3 · Ecosystem Pie Model"],["export","Export"]];
 const SHEETS={tpm:"Technologie-Produkt-Markt Verbindungen",vpc:"Value Proposition Canvas",epm:"Ecosystem Pie Model"};
@@ -340,7 +377,7 @@ function buildMd(keys){const m=S.meta;const L=[`# ${m.project||"Arbeitsblätter"
   keys.forEach(k=>L.push(mdSheet(k)));
   L.push("---","","*Arbeitsblätter nach Vorlage Prof. Dr. Stefanie Bröring (RUB, Chair for Entrepreneurship and innovative business models). Erstellt mit den CIM-Tools.*","");
   const data=keys.length===3?S:{v:1,partial:keys,meta:S.meta,...Object.fromEntries(keys.map(k=>[k,S[k]]))};
-  L.push(`<!-- broering-sheets-data:${b64e(JSON.stringify({...data,tab:keys.length===1?keys[0]:"projekt"}))} -->`);
+  L.push(`<!-- broering-sheets-data:${b64e(JSON.stringify(stampTool({...data,tab:keys.length===1?keys[0]:"projekt"})))} -->`);
   return L.join("\n");}
 
 /* ===================== Export / Dateien ===================== */
@@ -360,7 +397,7 @@ async function doExport(k,fmt,toastId){const t=document.getElementById(toastId)|
     if(fmt==="svg") ok=await saveBlob(base(k)+".svg",new Blob([SVG[k]()],{type:"image/svg+xml"}));
     if(fmt==="png") ok=await saveBlob(base(k)+".png",await svgToPng(SVG[k]()));
     if(fmt==="md") ok=await saveBlob(base(k)+".md",new Blob([buildMd(k==="all"?["tpm","vpc","epm"]:[k])],{type:"text/markdown"}));
-    if(fmt==="json"){const d=k==="all"?S:{v:1,partial:[k],meta:S.meta,[k]:S[k]};ok=await saveBlob(base(k)+".json",new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));}
+    if(fmt==="json"){const d=k==="all"?S:{v:1,partial:[k],meta:S.meta,[k]:S[k]};ok=await saveBlob(base(k)+".json",new Blob([JSON.stringify(stampTool(d),null,1)],{type:"application/json"}));}
   }catch(e){ok=false;}
   if(t){t.textContent=ok?"Gespeichert ✓":"Export nicht möglich.";setTimeout(()=>t.textContent="",3500);}}
 function fExport(){return `<div class="card"><h2>Alles exportieren</h2><p class="help">Das PDF enthält die drei Arbeitsblätter im Original-Layout (A4 quer) und dahinter den vollständigen Text, falls auf dem Blatt etwas gekürzt ist. Das Markdown-Dokument enthält alle drei Arbeitsblätter als Tabellen bzw. Listen. Die Eingaben stecken unsichtbar im Dokument – mit „Laden“ kannst du später daran weiterarbeiten.</p>
@@ -371,14 +408,15 @@ function setupExport(){const b=document.getElementById("copymd");if(b)b.onclick=
 
 /* ===================== Laden ===================== */
 function loadText(txt,name){
+  rejectForeignMd(txt);
   const m=txt.match(/broering-sheets-data:([A-Za-z0-9+\/=]+)/);
-  const d=m?JSON.parse(b64d(m[1])):JSON.parse(txt);
+  const d=checkTool(m?JSON.parse(b64d(m[1])):JSON.parse(txt));
   if(d.partial){ d.partial.forEach(k=>{ if(d[k]) S[k]=normalize({[k]:d[k]})[k]; }); if(d.meta&&!S.meta.project) S.meta={...S.meta,...d.meta}; S.tab=d.partial[0]; flash(`${d.partial.map(k=>SHEETS[k]).join(", ")} geladen ✓ – die anderen Blätter bleiben unverändert`);}
   else { S=normalize(d); flash("Alle Blätter geladen ✓"); }
   save(); render();
 }
 document.getElementById("loadfile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{loadText(String(r.result),f.name);}catch(err){flash("Datei nicht erkannt – sie stammt nicht aus diesem Tool.");}};r.readAsText(f);e.target.value="";});
+  r.onload=()=>{try{loadText(String(r.result),f.name);}catch(err){flash(err&&err.message&&!(err instanceof SyntaxError)?err.message:"Datei nicht erkannt – sie stammt nicht aus diesem Tool.");}};r.readAsText(f);e.target.value="";});
 function flash(t){const el=document.getElementById("gtoast");el.textContent=t;clearTimeout(flash._t);flash._t=setTimeout(()=>el.textContent="",4500);}
 function askConfirm(msg,fn){window._cf=fn;document.getElementById("confirm").innerHTML=`<div class="modal row"><span style="flex:1">${esc(msg)}</span><button class="btn small" style="background:#c0392b;border-color:#c0392b" id="cy">Ja</button><button class="btn ghost small" id="cn">Abbrechen</button></div>`;}
 

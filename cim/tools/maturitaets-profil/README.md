@@ -1,7 +1,7 @@
 # Maturitätsprofil Open Innovation
 
 **Kursbezug:** CIM Modul 2, Einheit 4 – Innovationsstrategie und Open-Innovation-Maturität (Prof. Dr. Ellen Enkel), Foliensatz 4, Folien 39, 44–47, 65, 66; dazu das Originalpaper Enkel, Bell & Hogenkamp (2011)
-**Stand:** 2026-12-20
+**Stand:** 2026-12-30 (abgeglichen mit dem Excel-Tool „Open innovation maturity tool SMEs“ von Prof. Enkel)
 
 ## Zweck
 
@@ -15,12 +15,16 @@ Leitfrage der Folie: *Wo liegen Lücken – und welche sind für unsere Strategi
 
 | Schritt | Inhalt |
 |---|---|
-| 1. Einheit | Unternehmen, bewertete Einheit (Standort, BU, Team), Strategietyp als Ziel-Archetyp (Defender / Analyzer / Prospector), Anlass |
-| 2.–4. Elemente | Klima für Innovation · Partnerschaftsfähigkeiten · Interne Prozesse: je Kriterium Ist- und Soll-Stufe 1–5, optional Begründung |
-| 5. Profil & Lücken | Spinnendiagramm (Ist, Soll, „wenig reif“, „reif“), Lückentabelle, strategisch relevante Lücken markieren und mit Maßnahme versehen, Balken je Dimension |
-| 6. Ergebnis | Kennzahlen je Element, Fazit, Plausibilitätscheck, Export |
+| 1. Einheit | Unternehmen, bewertete Einheit (Standort, BU, Team), Strategietyp als Ziel-Archetyp (Defender / Analyzer / Prospector), Anlass, Fragenvariante (allgemein / Zusammenarbeit mit KMU), optionale Zusatzdimension |
+| 2.–4. Elemente | Klima für Innovation · Partnerschaftsfähigkeiten · Interne Prozesse: je Kriterium Ist- und Soll-Stufe 1–5, optional Begründung. Ausfüllregel: zwischen zwei Stufen gilt die niedrigere. Je Element eine Zusammenfassung, was die Stufen insgesamt bedeuten |
+| 5. Profil & Lücken | Spinnendiagramm (Ist, Soll, „wenig reif“, „reif“, Elementsektoren eingefärbt), Vergleich mit anderen Einheiten oder früheren Einschätzungen inkl. Mittelwert je Frage, Lückentabelle, strategisch relevante Lücken mit Maßnahme, Balken je Dimension |
+| 6. Ergebnis | Kennzahlen je Element, optionale Gewichtung der Elemente, Fazit, Plausibilitätscheck, Export |
 
 **Texte bearbeiten:** Über den Knopf oben lassen sich alle Texte ändern, also Element- und Dimensionsnamen, Leitfragen, Kriteriennamen und die fünf Stufentexte. Kriterien und Dimensionen kann man hinzufügen oder löschen. Geänderte Kriterien sind als *bearbeitet* markiert. „Alle Texte auf Originalstand (Folien und Paper) zurücksetzen“ stellt die Originaltexte und gelöschte Folienkriterien wieder her; Bewertungen und eigene Kriterien bleiben erhalten. Die Texte werden mit dem Ergebnis gespeichert.
+
+**Ideen für eigene Kriterien:** Im Bearbeitungsmodus lassen sich Kriterien aus der Liste „Merkmale eines reifen OI-Unternehmens“ und den Themenvorschlägen des Excel-Tools (z. B. Inside-out, Intermediäre, Crowd, Cross-Industry) mit einem Klick als unternehmensspezifische Kriterien anlegen.
+
+**Mehrere Einheiten und Vorher/Nachher:** In Schritt 5 lassen sich gespeicherte Einschätzungen (.json/.md) als Vergleichslinien laden. Das Tool zeigt je Kriterium die Werte und den Mittelwert (Reife des Unternehmens = Mittelwert je Frage über alle Einheiten) sowie die Veränderung gegenüber einer früheren Einschätzung.
 
 **Beispiel laden** füllt ein fiktives Beispiel (Maschinenbauer, Analyzer, OI-Pilot zu Predictive Maintenance).
 
@@ -37,6 +41,8 @@ Leitfrage der Folie: *Wo liegen Lücken – und welche sind für unsere Strategi
 | Namen der Reifegrade | Paper: 1 Initial, 2 Wiederholbar, 3 Definiert, 4 Gesteuert, 5 Optimierend (initial/arbitrary, repeatable, defined, managed, optimizing) |
 | Referenzprofile „wenig reif“ (Diary Com.) und „reif“ (Nokia) | Folie 45, Werte aus den Spinnendiagrammen abgelesen (ganzzahlig, ca.); im Paper anonymisiert als Food Com (unreif), Research Com (halbreif), TeleCom (reif) |
 | Strategietyp-Fit | Folie 37: Defender selektiv, Analyzer gezielt, Prospector breit öffnen |
+| KMU-Variante der Leitfragen, Ausfüllregel, Mittelwert über Einheiten, Vorher/Nachher, Gewichtung, Stufen-Zusammenfassungen je Element, Ideenliste | Excel-Tool „Open innovation maturity tool SMEs“ (Prof. Enkel), übertragen |
+| Zusatzdimension „Umsetzungsfähigkeit“ (OI-Wissen → Strategie, OI-Konzepte → Markt) | Excel-Tool, dort als Vorschlag mit Platzhalter-Stufen; Stufen hier **eigene Formulierung, nicht validiert**, keine Referenzwerte |
 
 ## Speichern, Laden, Formate
 
@@ -52,7 +58,8 @@ Der Entwurf bleibt zusätzlich im Browser gespeichert (localStorage). „Neue Ei
 ## Hinweise
 
 - Die Hinweis-Regeln (z. B. zu viele relevante Lücken, Soll unter Ist, Strategietyp-Fit) sind eigene Setzungen auf Basis der Kursinhalte.
-- Das Diagramm startet im Zentrum bei 0, damit nicht bewertete Kriterien erkennbar bleiben; auf Folie 45 liegt Stufe 1 im Zentrum.
+- Das Diagramm startet im Zentrum bei 0, wie im Excel-Tool; nicht bewertete Kriterien bleiben so erkennbar.
+- Die Zusatzdimension „Umsetzungsfähigkeit“ ist ausdrücklich nicht validiert. Sie ist standardmäßig aus, wird überall als Entwurf markiert (* im Diagramm) und fließt, wenn eingeschaltet, in die Durchschnitte des Elements „Interne Prozesse“ ein.
 
 ## Literatur
 

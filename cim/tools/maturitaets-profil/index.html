@@ -111,7 +111,7 @@
 <div class="wrap">
   <header>
     <h1>Maturitätsprofil Open Innovation</h1>
-    <p>Nach dem Open-Innovation-Maturity-Tool (CIM Modul 2, Einheit 4, Prof. Dr. Ellen Enkel): drei Elemente, 21 Kriterien, fünf Reifegrade – Ist und Soll einschätzen, Profil mit „wenig reif“ und „reif“ vergleichen, relevante Lücken festhalten.</p>
+    <p>Nach dem Open-Innovation-Maturity-Tool (CIM Modul 2, Einheit 4, Prof. Dr. Ellen Enkel): drei Elemente, 21 Kriterien, fünf Reifegrade – Ist und Soll einschätzen, Profil mit „wenig reif“ und „reif“ vergleichen, relevante Lücken festhalten. Abgeglichen mit dem Excel-Tool (inkl. KMU-Variante).</p>
     <div class="row-actions" style="margin-top:14px">
       <label class="btn ghost" style="margin:0;font-weight:500">Laden (.md / .json)<input type="file" id="loadfile" accept=".md,.json,text/markdown,application/json" style="display:none"></label>
       <button class="btn ghost" id="savejson">Speichern (.json)</button>
@@ -194,8 +194,66 @@ const DIMQ={
   "Zentrale Koordination":["Koordination: Gibt es zentrale Unterstützung?","Folie 47"],
   "Ressourcen":["Ressourcen: Budget, Räume, Verrechnung?","Folie 47"],
   "Wissensmanagement":["Wissen: Wird externes Wissen absorbiert?","Folie 47"],
-  "Legal & IP":["Recht und IP: Klare Regeln und Haltung?","Folie 47"]
+  "Legal & IP":["Recht und IP: Klare Regeln und Haltung?","Folie 47"],
+  "Umsetzungsfähigkeit":["Wie gut setzt die Organisation OI-Interaktionen in strategische oder wirtschaftliche Wirkung um?","Excel-Tool, Entwurf – nicht validiert"]
 };
+// Leitfragen der KMU-Variante (Open-Innovation-Maturity-Tool für die Zusammenarbeit mit KMU, Excel von Prof. Enkel; übertragen)
+const DIMQ_KMU={
+  "Leadership":"Inwieweit unterstützt das Management eure OI-Initiativen mit KMU?",
+  "Incentives":"Inwieweit werden Mitarbeitende angeregt, mit KMU zusammenzuarbeiten?",
+  "Mindset":"Inwieweit unterstützen Mitarbeitende Open Innovation und sind darin aktiv?",
+  "Reputation":"Inwieweit seid ihr ein vertrauenswürdiger Partner?",
+  "Partnerauswahl":"Wie gut wählt ihr den richtigen Partner zum richtigen Zeitpunkt?",
+  "Training & Education":"Inwieweit können Mitarbeitende mit externen Partnern umgehen und zusammenarbeiten?",
+  "Zentrale Koordination":"Inwieweit werden OI-Initiativen in der Organisation koordiniert?",
+  "Ressourcen":"Inwieweit haben Mitarbeitende praktische Hilfsmittel für OI-Initiativen?",
+  "Wissensmanagement":"Wie gut haben Mitarbeitende Zugang zu gewonnenem Wissen?",
+  "Legal & IP":"Wie gut unterstützt euer Rechtssystem OI-Initiativen?"
+};
+const KQ_KMU={
+  k2:"Werden Beispiele für die Zusammenarbeit mit KMU in der Organisation kommuniziert?",
+  k4:"Werden Mitarbeitende anhand der Ziele für die KMU-Zusammenarbeit bewertet und belohnt?"
+};
+const SRC_KMU="Open-Innovation-Maturity-Tool für KMU (Excel, Prof. Enkel)";
+// Was die Stufen je Element insgesamt bedeuten (Kommentare im Excel-Tool, übertragen)
+const ELSUM=[
+  ["Kaum Eigeninitiative; externe Chancen werden zufällig entdeckt",
+   "Management unterstützt verbal; Erfolge werden informell geteilt; Ziele auf unteren Ebenen; informelle Bewertung; einzelne Initiativen; willkürliches Screening",
+   "Schriftliche OI-Strategie; Management teilt Erfolge; Ziele auf Basis der Strategie; Bewertung teils OI-basiert; Champions ernannt; Screening durch Champions",
+   "Management fördert die Strategie; Erfolge werden geregelt geteilt; Ziele gesetzt und kommuniziert; Champions nach OI-Zielen belohnt; Champions fördern Eigeninitiative; Scouts eingesetzt",
+   "Management lebt OI vor; Erfolge werden strategisch genutzt; Ziele laufend angepasst; OI-basierte Bewertung; Eigeninitiative in der ganzen Organisation; breiter Blick auf externe Chancen"],
+  ["Zusammenarbeit aus Sympathie; willkürliche, einmalige Partnerschaften, Einzelinitiativen",
+   "Wenige, informelle, wiederkehrende Partnerschaften; informelle Standardisierung, kein Plan; Fokus auf eigene Zufriedenheit; wenige dominante Formen; Auswahl nach Sympathie und Erfahrung; Fähigkeiten durch Erfahrung",
+   "Formelle, wenig intensive, kurze Partnerschaften; teilweise Standardisierung; Verhaltensregeln; Vielfalt mit wenigen Partnern; Netzwerk bisheriger Partner; Auswahl nach Netzwerkerfahrung; Training durch Vorbilder",
+   "Intensive, fokussierte, dauerhafte Partnerschaften; Partnering-Werkzeuge, klare Verantwortung; Management fördert Partnerzufriedenheit; gezielte Formen, vielfältige Partner; vielfältiger Netzwerkausbau; strategiebasierte Auswahl; Partnering-Training",
+   "Intensität je Partnerschaft angepasst; Standard und Projektspezifik in Balance; Partnerzufriedenheit wird gemessen; Vielfalt entlang der Wertschöpfungskette; Netzwerke untereinander verknüpft; Auswahlkriterien aus proaktiver Strategie; Partnering-Wissen wird geteilt"],
+  ["Informelle Kommunikation; Zusagen nur aus Freundschaft; kein Wissensaustausch; individuelle Aufnahme; Ergebnisse nicht erfasst; abschottendes Rechts- und IP-System",
+   "Verfolgung durch Vorgesetzte; Einrichtungen begrenzt geteilt; Zusagen auf Basis von Reputation; Wissen informell im Team geteilt; Ergebnisse „über den Zaun geworfen“; strenge IP- und Vertragsbedingungen",
+   "Zentrales Reporting; regelmäßige Meetings; Einrichtungen geöffnet; Budget auf Anfrage; unregelmäßiger Austausch zwischen Abteilungen; Wissensaufnahme aktiv gefördert; Führungskraft verfolgt den Fortschritt; vertrauensbasierte Haltung von Recht und IP",
+   "Initiativen verknüpft; Kommunikation über Intranet; gemeinsam genutzte Einrichtungen; festes Budget; Projektverantwortliche sorgen für Wissensaustausch; Ergebnisverfolgung im Aufbau; langfristige Sicht von Recht und IP",
+   "Interne und externe Informationen gebündelt; zentrale Stelle vernetzt Mitarbeitende; Einrichtungen im Partnernetzwerk; OI fest im Budget; Wissen per Datenbank zugänglich; Wissen in Produkten genutzt; Prozess verfolgt alle Ergebnisse; Win-win-Verträge"]
+];
+// Ideen für unternehmensspezifische Kriterien (Excel-Tool: Abschnitt 4 und „Characterization of a mature open innovation company“)
+const IDEAS=[
+  ["Autonomie bei OI","Haben Mitarbeitende die Freiheit, selbst OI-Aktivitäten zu starten?"],
+  ["OI-Kennzahlen","Messen Kennzahlen, ob die richtigen Aktivitäten ausgewählt werden und was sie bringen?"],
+  ["Unterstützung beim Partnering","Werden Mitarbeitende unterstützt, wenn sie Partnerschaften starten?"],
+  ["Kognitive Distanz","Kooperiert ihr auch mit fachlich weit entfernten Bereichen und Disziplinen?"],
+  ["Intermediäre","Bindet ihr Intermediäre (z. B. Plattformen, Vermittler) gezielt ein?"],
+  ["OI in Kernprozessen","Prägt OI Kernprozesse wie HR, Finanzen, Controlling, Marketing und Produktion?"],
+  ["Inside-out","Gibt es einen starken Inside-out-Prozess, z. B. Aus- und Einlizenzierung und Nutzung eigener Technologien in anderen Märkten?"],
+  ["Social Media","Nutzt ihr Social Media gezielt für Open Innovation?"],
+  ["Standortwahl","Entscheidet ihr Standorte (F&E-Struktur) nach Wissenszugang und Kooperationspotenzial, z. B. Präsenz in Clustern?"],
+  ["Offene Räume","Berücksichtigen bauliche Entscheidungen OI, z. B. Partnerbüros und offene Forschungsräume?"],
+  ["Offene Kultur","Gibt es eine unternehmerische, offene Kultur?"],
+  ["Neue Geschäftsmodelle","Liegt ein Fokus auf neuen, z. B. kooperativen Geschäftsmodellen mit Kunden und Lieferanten?"],
+  ["Strategie und OI","Sind Strategie und OI-Konzept eng verbunden?"],
+  ["Partnerwahl je Phase","Entscheidet ihr je Projekt und Phase bewusst, mit wem und wie intensiv ihr kooperiert?"],
+  ["Closed-Innovation-Exzellenz","Wie exzellent ist die interne (geschlossene) Innovation?"],
+  ["Sicherheit & Risiko","Wie gut beherrscht ihr Sicherheits- und Risikofragen der Öffnung?"],
+  ["Crowd","Nutzt ihr die Crowd, also Menschen, die ihr nicht kennt?"],
+  ["Cross-Industry","Nutzt ihr Wissen aus fremden Branchen (Cross-Industry-Innovation)?"]
+];
 // Reifegrad-Leitern: k1 und k4 wörtlich Folie 65 (= Paper-Anhang), alle übrigen aus dem Paper-Anhang übertragen
 const LADDERS={
   k1:["OI wird in der Strategie nicht erwähnt","OI wird vom Management verbal unterstützt","OI ist in die Unternehmensstrategie integriert","OI-Strategie wird vom Management erklärt und gefördert","OI-Strategie wird vom Management vorgelebt"],
@@ -214,7 +272,7 @@ const LADDERS={
   i1:["OI-Initiativen werden nicht berichtet","Direkte Vorgesetzte verfolgen die Initiativen","Alle OI-Initiativen werden an eine zentrale Stelle berichtet","Informationen werden gesammelt, extern ausgerichtete Initiativen verknüpft","Interne und externe Aktivitäten werden gesammelt und verknüpft"],
   i2:["Initiativen werden informell kommuniziert","Kommunikation in kleinen Teams oder Gruppen","Kommunikation im Management über regelmäßige Meetings","Kommunikation über ein breit zugängliches Intranet","Eine zentrale Stelle bringt Mitarbeitende miteinander in Kontakt"],
   i3:["Keine unterstützenden Einrichtungen","Einige Partner erhalten Zugang zu den Einrichtungen des anderen","Einrichtungen offen für neue und kleinere Partner","Gemeinsam genutzte Einrichtungen in intensiven Partnerschaften","Einrichtungen gehören dem Partnernetzwerk und werden von ihm gebaut"],
-  i4:["Zusagen nur auf Basis bestehender Beziehungen","Zusagen auf Basis von Reputation und Vertrauen","Management stellt Budget auf Anfrage bereit","Management stellt ein festes Budget bereit","OI-Mittel sind fester Bestandteil des Budgets"],
+  i4:["Zusagen nur auf Basis von Freundschaft","Zusagen auf Basis von Reputation und Vertrauen","Management stellt Budget auf Anfrage bereit","Management stellt ein festes Budget bereit","OI-Mittel sind fester Bestandteil des Budgets"],
   i5:["Kein Wissensaustausch","Wissen wird im Team geteilt","Unregelmäßiger Kontakt zwischen Abteilungen","Projektverantwortliche sorgen für Wissensaustausch","Wissen ist über eine Datenbank breit zugänglich"],
   i6:["Nur individuelle Aufnahme","Informeller Austausch neuen Wissens und neuer Ideen","Mitarbeitende werden aktiv ermutigt, Wissen aufzunehmen und zu teilen","Wissensaustausch zwischen Abteilungen","Externes Wissen wird in Produkten und Organisation voll genutzt"],
   i7:["Ergebnisse werden nicht erfasst","Ergebnisse werden „über den Zaun geworfen“","Die zuständige Führungskraft verfolgt den Fortschritt","Ein Prozess zur Verfolgung der Projektergebnisse entsteht","Ein Prozess verfolgt alle Ergebnisse"],
@@ -269,9 +327,23 @@ const BASE=[
   ["i8",2,"Legal & IP","Offenheit Legal & IP","Attitude Legal & IP system",2,5,"Haltung"]
 ];
 const ORIG=Object.fromEntries(BASE.map(([id,el,dim,t,en,lo,hi,fl])=>[id,{id,el,dim,t,en,lo,hi,fl,q:DIMQ[dim][0],qsrc:DIMQ[dim][1],kq:KQ[id]||"",lv:(LADDERS[id]||GENERIC).slice(),lvsrc:id==="k1"||id==="k4"?"Folie 65 · "+P11:LADDERS[id]?P11:"allgemeine Skala"}]));
+// Optionale Zusatzdimension aus dem Excel-Tool („Organisational ability“, dort als Vorschlag mit Platzhalter-Stufen).
+// Fragen übertragen, Stufen eigene Formulierung – NICHT VALIDIERT, keine Referenzwerte.
+const EXTRA=[
+  {id:"x1",t:"OI-Wissen → Strategie",en:"Organisational ability: OI knowledge → strategy steering",
+   kq:"Wie gut nutzt ihr das strategische Wissen aus OI für Entscheidungen zu Geschäftsentwicklung und künftiger Strategie?",
+   lv:["OI-Wissen fließt nicht in strategische Entscheidungen ein","Einzelne Erkenntnisse aus OI erreichen das Management informell","OI-Erkenntnisse werden regelmäßig an die Strategieplanung berichtet","OI-Erkenntnisse sind fester Input für Geschäftsentwicklung und Strategie (z. B. feste Roadmap-Termine)","Strategie und Geschäftsentwicklung werden laufend anhand von OI-Erkenntnissen angepasst; die Wirkung wird gemessen"]},
+  {id:"x2",t:"OI-Konzepte → Markt",en:"Organisational ability: OI concepts → market launch",
+   kq:"Wie wirksam bringt ihr Konzepte, die mit OI-Partnern entstanden sind, als Produkte oder Services in den Markt?",
+   lv:["Konzepte aus OI werden nicht weiterverfolgt","Einzelne OI-Konzepte gelangen zufällig, getragen von Einzelnen, in den Markt","Es gibt einen definierten Übergabeweg von OI-Konzepten in die Produktentwicklung","OI-Konzepte laufen gesteuert durch den Innovationsprozess (z. B. Stage-Gate); die Umsetzungsquote wird erfasst","Hohe, laufend verbesserte Umsetzungsquote; Partner sind bis zur Markteinführung eingebunden"]}
+];
+const XDIM="Umsetzungsfähigkeit";
+EXTRA.forEach(x=>{ ORIG[x.id]={id:x.id,el:2,dim:XDIM,t:x.t,en:x.en,lo:null,hi:null,fl:x.t,q:DIMQ[XDIM][0],qsrc:DIMQ[XDIM][1],kq:x.kq,lv:x.lv.slice(),lvsrc:"eigene Stufen – nicht validiert",x:true}; });
+const isX=it=>!!(ORIG[it.id]&&ORIG[it.id].x);
+const hasRef=it=>!!(ORIG[it.id]&&ORIG[it.id].lo!=null);
 const REFS={low:{t:"Wenig reif (Folie 45: Diary Com.)",k:"lo",c:"#b23b3b"},high:{t:"Reif (Folie 45: Nokia)",k:"hi",c:"#2e7d4f"}};
 const TYPES=[["","– offen –"],["defender","Defender – selektiv öffnen"],["analyzer","Analyzer – gezielt öffnen"],["prospector","Prospector – breit öffnen"]];
-const SOURCES="Open-Innovation-Maturity-Tool (Lehrstuhl ABWL & Mobilität, Universität Duisburg-Essen; CIM Modul 2, Einheit 4, Folien 44–47, 65, 66); Enkel, Bell & Hogenkamp (2011): Open Innovation Maturity Framework, Int. Journal of Innovation Management 15(6), 1161–1189; Stufenmodell Enkel, Bogers & Chesbrough (2020), R&D Management 50(1), 161–168 (Folie 39 nennt 2022)";
+const SOURCES="Open-Innovation-Maturity-Tool (Lehrstuhl ABWL & Mobilität, Universität Duisburg-Essen; Excel-Fassung für KMU; CIM Modul 2, Einheit 4, Folien 44–47, 65, 66); Enkel, Bell & Hogenkamp (2011): Open Innovation Maturity Framework, Int. Journal of Innovation Management 15(6), 1161–1189; Stufenmodell Enkel, Bogers & Chesbrough (2020), R&D Management 50(1), 161–168 (Folie 39 nennt 2022)";
 
 /* ===================== Zustand ===================== */
 const KEY="maturitaets-profil-v1";
@@ -279,8 +351,8 @@ const blankScore=()=>({ist:"",soll:"",rel:false,note:"",mass:""});
 const fromOrig=id=>{const o=ORIG[id]; return {id,el:o.el,dim:o.dim,t:o.t,en:o.en,q:o.q,kq:o.kq,lv:o.lv.slice(),...blankScore()};};
 function fresh(){
   return {step:0,
-    p:{firma:"",einheit:"",date:new Date().toISOString().slice(0,10),wer:"",typ:"",anlass:"",fazit:""},
-    els:EL_NAMES.slice(), ref:"both",
+    p:{firma:"",einheit:"",date:new Date().toISOString().slice(0,10),wer:"",typ:"",anlass:"",fazit:"",variante:"allg"},
+    els:EL_NAMES.slice(), ref:"both", w:["1","1","1"], cmp:[], cmpMean:false,
     items:BASE.map(b=>fromOrig(b[0]))
   };
 }
@@ -293,6 +365,7 @@ function normItem(x){
     if(r.dim==="Training & Education"&&r.q==="Werden Mitarbeitende für Partnering geschult?") r.q=o.q; }
   r.el=Math.min(2,Math.max(0,+r.el||0));
   r.lv=Array.from({length:5},(_,i)=>String((Array.isArray(r.lv)?r.lv[i]:"")??""));
+  if(r.id==="i4"&&r.lv[0]==="Zusagen nur auf Basis bestehender Beziehungen") r.lv[0]=ORIG.i4.lv[0];
   ["ist","soll"].forEach(k=>{ r[k]=["1","2","3","4","5"].includes(String(r[k]))?String(r[k]):""; });
   r.rel=!!r.rel; ["t","en","q","kq","dim","note","mass"].forEach(k=>r[k]=String(r[k]??""));
   return r;
@@ -303,6 +376,12 @@ function normalize(o){
   r.els=Array.isArray(r.els)&&r.els.length===3?r.els.map((x,i)=>String(x||EL_NAMES[i])):EL_NAMES.slice();
   r.items=Array.isArray(r.items)&&r.items.length?r.items.map(normItem):fresh().items;
   r.ref=["none","low","high","both"].includes(r.ref)?r.ref:"both";
+  r.p.variante=r.p.variante==="kmu"?"kmu":"allg";
+  r.w=Array.isArray(r.w)&&r.w.length===3?r.w.map(x=>{const n=+x;return isFinite(n)&&n>=0&&n<=5?String(n):"1";}):["1","1","1"];
+  const lvl=v=>["1","2","3","4","5"].includes(String(v))?String(v):"";
+  r.cmp=Array.isArray(r.cmp)?r.cmp.filter(c=>c&&Array.isArray(c.items)).slice(0,8).map(c=>({id:String(c.id||Math.random().toString(36).slice(2,8)),label:String(c.label||"Vergleich"),show:c.show!==false,
+    items:c.items.map(x=>({id:String(x.id||""),t:String(x.t||""),ist:lvl(x.ist),soll:lvl(x.soll)}))})):[];
+  r.cmpMean=!!r.cmpMean;
   r.step=Math.min(Math.max(+r.step||0,0),5);
   return r;
 }
@@ -332,6 +411,22 @@ function isEdited(it){ const o=ORIG[it.id]; if(!o) return false; return it.t!==o
 const isGeneric=it=>it.lv.every((x,i)=>x===GENERIC[i]);
 const isCustom=it=>!ORIG[it.id];
 const textsChanged=()=>S.items.some(it=>isCustom(it)||isEdited(it))||S.els.some((x,i)=>x!==EL_NAMES[i])||BASE.some(b=>!S.items.find(it=>it.id===b[0]));
+function dimQInfo(d,q){ if(S.p.variante==="kmu"&&DIMQ_KMU[d]&&DIMQ[d]&&q===DIMQ[d][0]) return [DIMQ_KMU[d],SRC_KMU]; return [q,DIMQ[d]&&q===DIMQ[d][0]?DIMQ[d][1]:""]; }
+function critQ(it){ return S.p.variante==="kmu"&&KQ_KMU[it.id]&&it.kq===KQ[it.id]?KQ_KMU[it.id]:it.kq; }
+const hasExtra=()=>S.items.some(isX);
+function setExtra(on){
+  if(on&&!hasExtra()){ let pos=-1; S.items.forEach((it,i)=>{ if(it.id==="i1"||it.id==="i2") pos=i; });
+    if(pos<0) S.items.forEach((it,i)=>{ if(it.el<=2) pos=i; });
+    S.items.splice(pos+1,0,...EXTRA.map(x=>fromOrig(x.id))); sortItems(); }
+  if(!on) S.items=S.items.filter(it=>!isX(it));
+}
+const PALETTE=["#9a6b1f","#2f7d4a","#a3466f","#2f6f86","#6b6b2a","#5b57a3","#8a4b2b","#3d7a6e"];
+function cmpVal(c,it,k){ const m=c.items.find(x=>x.id===it.id)||c.items.find(x=>x.t===it.t); return m?num(m[k]):null; }
+function meanVal(it,k){ const v=[num(it[k]),...S.cmp.map(c=>cmpVal(c,it,k))].filter(x=>x!==null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
+function cmpAvg(c,k){ const v=S.items.map(it=>cmpVal(c,it,k)).filter(x=>x!==null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
+const wChanged=()=>S.w.some(x=>x!=="1");
+function wAvg(k){ let s=0,ws=0; [0,1,2].forEach(el=>{ const a=avg(S.items.filter(it=>it.el===el),k), w=+S.w[el]; if(a!==null&&w>0){ s+=a*w; ws+=w; } }); return ws?s/ws:null; }
+const fmtD=v=>v===null||isNaN(v)?"":(v>0?"+":"")+fmt(v);
 const typLabel=()=>(TYPES.find(t=>t[0]===S.p.typ)||TYPES[0])[1];
 // Reihenfolge stabil halten: nach Element sortieren, innerhalb Element nach Dimension (Erstauftreten)
 function sortItems(){
@@ -345,6 +440,7 @@ function hints(step){
   if(step===0){
     if(!has(S.p.firma)) w("Unternehmen fehlt.");
     if(!has(S.p.einheit)) w("Bewertete Einheit fehlt – das Tool wird pro Standort, Business Unit oder Team eingesetzt (Folie 44).");
+    if(hasExtra()) info("Zusatzdimension „Umsetzungsfähigkeit“ ist eingeschaltet: Entwurf aus dem Excel-Tool, Stufen eigene Formulierung, nicht validiert.");
     if(!S.p.typ) info("Strategietyp offen – er bestimmt, wie weit die Öffnung gehen soll (Folie 37: Defender selektiv, Analyzer gezielt, Prospector breit).");
   }
   if(step>=1&&step<=3){
@@ -353,6 +449,7 @@ function hints(step){
     if(ni) w(`${ni} von ${L.length} Kriterien ohne Ist-Stufe.`);
     if(ns) info(`${ns} von ${L.length} Kriterien ohne Soll-Stufe.`);
     L.filter(it=>gap(it)!==null&&gap(it)<0).forEach(it=>info(`„${it.t}“: Soll liegt unter Ist – bewusst so gewollt?`));
+    if(L.some(isX)) info("„Umsetzungsfähigkeit“ ist eine Zusatzdimension: Entwurf, nicht validiert, ohne Referenzwerte – Ergebnisse vorsichtig interpretieren.");
     if(!ni&&!ns) ok("Alle Kriterien dieses Elements eingeschätzt.");
   }
   if(step===4){
@@ -367,6 +464,7 @@ function hints(step){
     const as=avg(S.items,"soll");
     if(S.p.typ==="defender"&&as!==null&&as>=4) info(`Defender mit durchschnittlichem Soll ${fmt(as)}: Folie 37 empfiehlt selektive Öffnung – ist so viel Reife überall nötig?`);
     if(S.p.typ==="prospector"&&as!==null&&as<3) info(`Prospector mit durchschnittlichem Soll ${fmt(as)}: breite Öffnung braucht meist mehr Reife.`);
+    if(hasExtra()) info("Das Profil enthält die nicht validierte Zusatzdimension „Umsetzungsfähigkeit“ (mit * markiert).");
     if(rel.length&&!rel.some(it=>gap(it)>0&&!has(it.mass))) ok("Alle relevanten Lücken haben eine Maßnahme.");
   }
   return H;
@@ -382,6 +480,11 @@ function radarSvg(){
   const ang=i=>-Math.PI/2+i*2*Math.PI/N, pt=(i,v)=>[cx+R*v/5*Math.cos(ang(i)), cy+R*v/5*Math.sin(ang(i))];
   const F="12px Arial";
   let s=`<svg class="chart radar" font-family="Arial, Helvetica, sans-serif" viewBox="0 0 ${W} ${H}" role="img" aria-label="Maturitätsprofil">`;
+  // Elementflächen wie im Excel-Tool (Sektoren je Element leicht eingefärbt)
+  { const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]; let j0=0;
+    for(let i=1;i<=N;i++){ if(i===N||L[i].el!==L[j0].el){ const P=[[cx,cy],mid(pt((j0-1+N)%N,5),pt(j0,5))];
+        for(let k=j0;k<i;k++) P.push(pt(k,5)); P.push(mid(pt(i-1,5),pt(i%N,5)));
+        if(N>1) s+=`<polygon points="${P.map(p=>p.join(",")).join(" ")}" fill="${elColor(L[j0].el)}" fill-opacity=".07" stroke="none"/>`; j0=i; } } }
   for(let v=1;v<=5;v++){ s+=`<polygon points="${L.map((_,i)=>pt(i,v).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="${v===5?1.4:1}"/>`; }
   L.forEach((_,i)=>{ const [x,y]=pt(i,5); s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`; });
   for(let v=1;v<=5;v++){ const [x,y]=pt(0,v); s+=`<text x="${x-5}" y="${y+4}" font-size="10.5" text-anchor="end" fill="var(--muted)">${v}</text>`; }
@@ -399,19 +502,21 @@ function radarSvg(){
     return o; };
   if(S.ref==="low"||S.ref==="both") s+=poly(null,REFS.low.c,"2 4","none",1.6,it=>ORIG[it.id]?ORIG[it.id].lo:null);
   if(S.ref==="high"||S.ref==="both") s+=poly(null,REFS.high.c,"2 4","none",1.6,it=>ORIG[it.id]?ORIG[it.id].hi:null);
+  S.cmp.forEach((c,k)=>{ if(c.show) s+=poly(null,PALETTE[k%PALETTE.length],"","none",1.5,it=>cmpVal(c,it,"ist")); });
+  if(S.cmpMean&&S.cmp.length) s+=poly(null,"#111111","5 3","none",2.2,it=>meanVal(it,"ist"));
   s+=poly("soll","var(--soll)","7 4","none",2,null);
   s+=poly("ist","var(--accent)","","var(--accent)\" fill-opacity=\".12",2.6,null);
   // Beschriftung
   L.forEach((it,i)=>{ const a=ang(i), c=Math.cos(a), sn=Math.sin(a), rr=R+22, x=cx+rr*c, y=cy+rr*sn+4+(sn>0.9?8:sn<-0.9?-4:0);
     const anchor=c>0.06?"start":c<-0.06?"end":"middle";
     const maxW=anchor==="middle"?150:Math.max(70,(anchor==="start"?W-x-4:x-4));
-    const ga=gap(it), mark=it.rel?" ●":"";
+    const ga=gap(it), mark=(isX(it)?" *":"")+(it.rel?" ●":"");
     s+=`<text x="${x}" y="${y}" font-size="12" text-anchor="${anchor}" fill="${it.rel?"var(--ink)":"var(--muted)"}" ${it.rel?'font-weight="bold"':""}>${xe(clip(it.t+mark,maxW,it.rel?"bold "+F:F))}<title>${xe(it.dim+" · "+it.t+(ga!==null?" · Lücke "+ga:""))}</title></text>`; });
   s+=`</svg>`;
   return s;
 }
 function legendHtml(){
-  return `<div class="legend"><span class="l-ist">Ist</span><span class="l-soll">Soll</span>${S.ref==="low"||S.ref==="both"?`<span class="l-low">${REFS.low.t}</span>`:""}${S.ref==="high"||S.ref==="both"?`<span class="l-high">${REFS.high.t}</span>`:""}${S.els.map((e,i)=>`<b style="color:${elColor(i)};font-weight:500">■ ${esc(e)}</b>`).join("")}</div>`;
+  return `<div class="legend"><span class="l-ist">Ist</span><span class="l-soll">Soll</span>${S.ref==="low"||S.ref==="both"?`<span class="l-low">${REFS.low.t}</span>`:""}${S.ref==="high"||S.ref==="both"?`<span class="l-high">${REFS.high.t}</span>`:""}${S.cmp.map((c,k)=>c.show?`<span style="color:${PALETTE[k%PALETTE.length]}">${esc(c.label)} (Ist)</span>`:"").join("")}${S.cmpMean&&S.cmp.length?`<span style="color:#111">Ø Einheiten (Ist)</span>`:""}${S.els.map((e,i)=>`<b style="color:${elColor(i)};font-weight:500">■ ${esc(e)}</b>`).join("")}${hasExtra()?`<i>* Zusatzdimension, nicht validiert</i>`:""}</div>`;
 }
 function dimRows(){ const r=[]; [0,1,2].forEach(el=>dimsOf(el).forEach(d=>{ const L=S.items.filter(it=>it.el===el&&it.dim===d); r.push({el,d,ist:avg(L,"ist"),soll:avg(L,"soll"),n:L.length}); })); return r; }
 function barsSvg(){
@@ -435,19 +540,33 @@ function buildMd(){
   const p=S.p, L=[];
   L.push(`# Maturitätsprofil Open Innovation: ${p.einheit||p.firma||"Einheit"}`,"");
   L.push("| | |","|---|---|",`| **Unternehmen** | ${mdc(p.firma)||"–"} |`,`| **Einheit** | ${mdc(p.einheit)||"–"} |`,`| **Datum** | ${p.date||"–"} |`,`| **Eingeschätzt von** | ${mdc(p.wer)||"–"} |`,`| **Strategietyp (Ziel)** | ${typLabel()} |`);
+  L.push(`| **Fragenvariante** | ${p.variante==="kmu"?"Zusammenarbeit mit KMU ("+SRC_KMU+")":"allgemein (Paper, Folie 47)"} |`);
+  if(hasExtra()) L.push(`| **Zusatzdimension** | Umsetzungsfähigkeit (Entwurf aus dem Excel-Tool, **nicht validiert**) |`);
+  if(wChanged()) L.push(`| **Gewichtung der Elemente** | ${S.els.map((e,i)=>`${mdc(e)} ${String(S.w[i]).replace(".",",")}`).join(" · ")} |`);
   if(has(p.anlass)) L.push(`| **Anlass / Ziel** | ${mdc(p.anlass)} |`);
   L.push("");
   L.push("## Profil je Element","","| Element | Ist Ø | Soll Ø | Lücke Ø | Wenig reif Ø | Reif Ø |","|---|---:|---:|---:|---:|---:|");
-  [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el), O=X.filter(it=>ORIG[it.id]);
+  [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el), O=X.filter(hasRef);
     const ai=avg(X,"ist"), as=avg(X,"soll");
     const lo=O.length?O.reduce((a,it)=>a+ORIG[it.id].lo,0)/O.length:null, hi=O.length?O.reduce((a,it)=>a+ORIG[it.id].hi,0)/O.length:null;
     L.push(`| ${mdc(S.els[el])} | ${fmt(ai)} | ${fmt(as)} | ${ai!==null&&as!==null?fmt(as-ai):"–"} | ${fmt(lo)} | ${fmt(hi)} |`); });
   const ai=avg(S.items,"ist"), as=avg(S.items,"soll");
-  L.push(`| **Gesamt** | **${fmt(ai)}** | **${fmt(as)}** | **${ai!==null&&as!==null?fmt(as-ai):"–"}** | | |`,"");
+  L.push(`| **Gesamt** | **${fmt(ai)}** | **${fmt(as)}** | **${ai!==null&&as!==null?fmt(as-ai):"–"}** | | |`);
+  if(wChanged()){ const wi=wAvg("ist"), ws=wAvg("soll"); L.push(`| **Gesamt gewichtet** | **${fmt(wi)}** | **${fmt(ws)}** | **${wi!==null&&ws!==null?fmt(ws-wi):"–"}** | | |`); }
+  L.push("");
+  if(hasExtra()) L.push("*Die Zusatzdimension „Umsetzungsfähigkeit“ (mit * markiert) ist nicht validiert und in den Durchschnitten des Elements enthalten; Referenzwerte gibt es dafür nicht.*","");
+  if(S.cmp.length){
+    L.push("## Vergleich und Mittelwert","","Nach dem Excel-Tool: Jede Einheit bewertet separat, die Reife des Unternehmens ist der Mittelwert je Frage; Verbesserung zeigt der Vergleich vor und nach einer Maßnahme.","");
+    L.push("| Profil | Ist Ø | Soll Ø | Aktuell minus Profil (Ist) |","|---|---:|---:|---:|",`| Aktuell: ${mdc([p.einheit||p.firma,p.date].filter(has).join(" · "))} | ${fmt(ai)} | ${fmt(as)} | |`);
+    S.cmp.forEach(c=>{ const ci=cmpAvg(c,"ist"); L.push(`| ${mdc(c.label)} | ${fmt(ci)} | ${fmt(cmpAvg(c,"soll"))} | ${ai!==null&&ci!==null?fmtD(ai-ci)||"0,0":"–"} |`); });
+    L.push("","| Kriterium | Aktuell | "+S.cmp.map(c=>mdc(c.label)).join(" | ")+" | Ø Ist |","|---|---:|"+S.cmp.map(()=>"---:").join("|")+"|---:|");
+    S.items.forEach(it=>L.push(`| ${mdc(it.t)}${isX(it)?" *":""} | ${it.ist||"–"} | ${S.cmp.map(c=>{const v=cmpVal(c,it,"ist");return v===null?"–":v;}).join(" | ")} | ${fmt(meanVal(it,"ist"))} |`));
+    L.push("");
+  }
   L.push("## Einschätzung je Kriterium","");
   [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el); if(!X.length) return;
     L.push(`### ${S.els[el]}`,"","| Dimension | Kriterium | Ist → Soll | Lücke | Rel. | Ist-Stufe | Begründung |","|---|---|---|---:|:---:|---|---|");
-    X.forEach(it=>{ const g=gap(it); L.push(`| ${mdc(it.dim)} | ${mdc(it.t)} | ${it.ist||"–"} → ${it.soll||"–"} | ${g===null?"–":g>0?"+"+g:g} | ${it.rel?"✅":""} | ${mdc(lvText(it,it.ist))||"–"} | ${mdc(it.note)||"–"} |`); });
+    X.forEach(it=>{ const g=gap(it); L.push(`| ${mdc(it.dim)} | ${mdc(it.t)}${isX(it)?" *":""} | ${it.ist||"–"} → ${it.soll||"–"} | ${g===null?"–":g>0?"+"+g:g} | ${it.rel?"✅":""} | ${mdc(lvText(it,it.ist))||"–"} | ${mdc(it.note)||"–"} |`); });
     L.push(""); });
   const rel=S.items.filter(it=>it.rel).sort((a,b)=>(gap(b)??-9)-(gap(a)??-9));
   L.push("## Strategisch relevante Lücken und Maßnahmen","");
@@ -458,11 +577,12 @@ function buildMd(){
   if(other.length){ L.push("**Weitere Lücken (nicht priorisiert):** "+other.map(it=>`${it.t} (+${gap(it)})`).join(", "),""); }
   if(has(p.fazit)) L.push("## Fazit","",p.fazit.trim(),"");
   L.push("## Verwendeter Kriterienkatalog","");
-  L.push(`Reifegrade: ${LVN.map((x,i)=>`${i+1} ${x} (${LVN_EN[i]})`).join(" · ")}. Stufenleitern und Kriteriumsfragen nach Enkel, Bell & Hogenkamp (2011), Anhang, übertragen; „Klare Strategie“ und „Bewertung“ wörtlich Folie 65. Leitfragen je Dimension Folie 47.`,"");
+  L.push(`Reifegrade: ${LVN.map((x,i)=>`${i+1} ${x} (${LVN_EN[i]})`).join(" · ")}. Stufenleitern und Kriteriumsfragen nach Enkel, Bell & Hogenkamp (2011), Anhang, übertragen; „Klare Strategie“ und „Bewertung“ wörtlich Folie 65. Leitfragen je Dimension ${S.p.variante==="kmu"?"aus dem "+SRC_KMU:"Folie 47"}. Ausfüllregel (Excel-Tool): Liegt die Einheit zwischen zwei Stufen, gilt die niedrigere.`,"");
   if(S.items.some(isGeneric)) L.push(`Allgemeine Stufenskala (eigene Formulierung): ${GENERIC.map((x,i)=>`${i+1} = ${x}`).join(" · ")}.`,"");
   [0,1,2].forEach(el=>{ const X=S.items.filter(it=>it.el===el); if(!X.length) return;
     L.push(`### ${S.els[el]}`,"","| Dimension · Leitfrage | Kriterium (Original · Folie 66) · Leitfrage | Stufen | Stand |","|---|---|---|---|");
-    X.forEach(it=>L.push(`| ${mdc(it.dim)}${has(it.q)?" · "+mdc(it.q):""} | ${mdc(it.t)}${has(it.en)?" ("+mdc(it.en)+(ORIG[it.id]&&ORIG[it.id].fl!==it.t?" · Folie 66: "+mdc(ORIG[it.id].fl):"")+")":""}${has(it.kq)?"<br>"+mdc(it.kq):""} | ${isGeneric(it)?"allgemeine Skala":it.lv.map((x,i)=>`${i+1} ${mdc(x)}`).join("<br>")} | ${isCustom(it)?"eigenes Kriterium":isEdited(it)?"bearbeitet":"Original"} |`));
+    X.forEach(it=>{ const dq=dimQInfo(it.dim,it.q)[0], kq=critQ(it);
+      L.push(`| ${mdc(it.dim)}${has(dq)?" · "+mdc(dq):""} | ${mdc(it.t)}${has(it.en)?" ("+mdc(it.en)+(ORIG[it.id]&&!isX(it)&&ORIG[it.id].fl!==it.t?" · Folie 66: "+mdc(ORIG[it.id].fl):"")+")":""}${has(kq)?"<br>"+mdc(kq):""} | ${isGeneric(it)?"allgemeine Skala":it.lv.map((x,i)=>`${i+1} ${mdc(x)}`).join("<br>")} | ${isCustom(it)?"eigenes Kriterium":isX(it)?(isEdited(it)?"Zusatz, bearbeitet – nicht validiert":"Zusatz (Excel-Tool) – nicht validiert"):isEdited(it)?"bearbeitet":"Original"} |`); });
     L.push(""); });
   const open=[0,1,2,3,4].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>`${stepName(i)}: ${h.t}`));
   L.push("## Plausibilitätscheck","");
@@ -500,8 +620,14 @@ function vEinheit(){
   </div>
   <label>Strategietyp als Ziel-Archetyp <span class="small">– Miles & Snow, Folien 29, 37</span></label>${sel("p.typ",TYPES)}
   <label>Anlass / Ziel der Einschätzung</label>${ta("p.anlass","Warum jetzt? Welche OI-Vorhaben stehen an?")}
+  <label>Fragenvariante</label>${seg("p.variante",[["allg","Allgemein (Paper, Folie 47)"],["kmu","Zusammenarbeit mit KMU (Excel-Tool)"]])}
+  <p class="small" style="margin:4px 0 0">Die KMU-Variante stammt aus dem Excel-Tool von Prof. Enkel: Leitfragen beziehen sich auf die Zusammenarbeit mit kleinen und mittleren Unternehmen. Kriterien und Stufen sind gleich.</p>
+  <label>Zusatzdimension</label>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:0"><input type="checkbox" data-extra="1" ${hasExtra()?"checked":""} style="width:auto;margin-top:3px"><span><b style="font-weight:500">„Umsetzungsfähigkeit“ einbeziehen</b> <span class="badge ed">Entwurf – nicht validiert</span><br><span class="small">Zwei Zusatzkriterien im Element ${esc(S.els[2])}: Wird OI-Wissen in Strategie umgesetzt? Schaffen es OI-Konzepte in den Markt? Im Excel-Tool nur als Vorschlag mit Platzhalter-Stufen enthalten; die Stufen hier sind eigene Formulierungen. Keine Referenzwerte.</span></span></label>
   <div class="stageinfo"><b>So geht's</b><ul>
-    <li>Schritte 2–4: je Kriterium die <b>Ist</b>-Stufe (heute) und die <b>Soll</b>-Stufe (passend zur Strategie) wählen. Stufe 1 = Initial (wenig reif) … 5 = Optimierend (reif), nach Enkel, Bell & Hogenkamp 2011.</li>
+    <li>Schritte 2–4: je Kriterium die <b>Ist</b>-Stufe (heute) und die <b>Soll</b>-Stufe (passend zur Strategie) wählen. Stufe 1 = Initial (wenig reif) … 5 = Optimierend (reif), nach Enkel, Bell & Hogenkamp 2011. <b>Liegt ihr zwischen zwei Stufen, wählt die niedrigere.</b></li>
+    <li>Am besten im Team ausfüllen und vorher klären, dass alle die Aussagen gleich verstehen; bei Bedarf Texte an die eigene Organisation anpassen.</li>
+    <li>Arbeiten Bereiche unterschiedlich, je Bereich eine eigene Einschätzung speichern. In Schritt 5 lassen sich mehrere Einschätzungen zu einem Mittelwert zusammenführen oder vorher und nachher vergleichen.</li>
     <li>Schritt 5: Profil gegen die Beispiele „wenig reif“ und „reif“ von Folie 45 legen und die <b>strategisch relevanten</b> Lücken mit Maßnahmen markieren.</li>
     <li>Alle Texte sind änderbar: oben auf <b>Texte bearbeiten</b> klicken.</li>
   </ul></div>
@@ -509,7 +635,7 @@ function vEinheit(){
 }
 function critHtml(it,idx){
   const o=ORIG[it.id], ed=isEdited(it), cu=isCustom(it);
-  const badges=`${cu?`<span class="badge ed">eigenes Kriterium</span>`:ed?`<span class="badge ed">bearbeitet</span>`:""}<span class="badge">${isGeneric(it)?"allgemeine Skala":(o&&it.lv.every((x,i)=>x===o.lv[i])?o.lvsrc:"eigene Stufen")}</span>`;
+  const badges=`${isX(it)?`<span class="badge ed">Zusatz – nicht validiert</span>`:""}${cu?`<span class="badge ed">eigenes Kriterium</span>`:ed?`<span class="badge ed">bearbeitet</span>`:""}<span class="badge">${isGeneric(it)?"allgemeine Skala":(o&&it.lv.every((x,i)=>x===o.lv[i])?o.lvsrc:"eigene Stufen")}</span>`;
   if(EDIT){
     return `<div class="crit editing">
       <div class="grid2"><div><label style="margin-top:0">Kriterium</label>${inp(`items.${idx}.t`,"Name")}</div><div><label style="margin-top:0">Original / Untertitel</label>${inp(`items.${idx}.en`,"optional")}</div></div>
@@ -522,7 +648,7 @@ function critHtml(it,idx){
   const ist=num(it.ist), soll=num(it.soll), g=gap(it);
   const opts=[["","–","nicht eingeschätzt"],...[1,2,3,4,5].map(n=>[String(n),String(n),LVN[n-1]+": "+it.lv[n-1]])];
   return `<div class="crit">
-    <div class="top"><div><span class="name">${esc(it.t)}</span>${has(it.en)?`<span class="en">${esc(it.en)}</span>`:""}${o&&o.fl!==it.t?`<span class="en">· Folie 66: ${esc(o.fl)}</span>`:""}${badges}${has(it.kq)?`<div class="small" style="margin-top:3px">${esc(it.kq)}</div>`:""}</div>
+    <div class="top"><div><span class="name">${esc(it.t)}</span>${has(it.en)?`<span class="en">${esc(it.en)}</span>`:""}${o&&!isX(it)&&o.fl!==it.t?`<span class="en">· Folie 66: ${esc(o.fl)}</span>`:""}${badges}${has(critQ(it))?`<div class="small" style="margin-top:3px">${esc(critQ(it))}</div>`:""}</div>
     <div class="mono small">${g===null?"":g>0?`Lücke +${g}`:g===0?"keine Lücke":`Soll < Ist (${g})`}</div></div>
     <div class="rate"><div><span class="lbl">Ist</span>${seg(`items.${idx}.ist`,opts)}</div><div><span class="lbl">Soll</span>${seg(`items.${idx}.soll`,opts,"soll")}</div></div>
     <details ${!isGeneric(it)||ist||soll?"open":""}><summary>Stufen</summary>
@@ -534,17 +660,21 @@ function vElement(el){
   const dims=dimsOf(el);
   let h=`${editBar()}<div class="card" style="border-top:4px solid ${elColor(el)}">`;
   h+=EDIT?`<label style="margin-top:0">Element</label><input data-elname="${el}" value="${esc(S.els[el])}">`:`<h2>${esc(S.els[el])}</h2>`;
-  h+=`<p class="hint">Je Kriterium Ist- und Soll-Stufe wählen. Stufen nach Enkel et al. 2011: 1 Initial · 2 Wiederholbar · 3 Definiert · 4 Gesteuert · 5 Optimierend. Fahre über eine Zahl, um den Stufentext zu sehen.</p>`;
+  h+=`<p class="hint">Je Kriterium Ist- und Soll-Stufe wählen. Stufen nach Enkel et al. 2011: 1 Initial · 2 Wiederholbar · 3 Definiert · 4 Gesteuert · 5 Optimierend. <b>Zwischen zwei Stufen gilt die niedrigere.</b> Fahre über eine Zahl, um den Stufentext zu sehen.</p>`;
+  if(!EDIT&&ELSUM[el]) h+=`<details style="margin-bottom:8px"><summary class="small">Was bedeuten die Stufen in diesem Element insgesamt? (Zusammenfassung aus dem Excel-Tool)</summary><div class="ladder">${ELSUM[el].map((x,i)=>`<div class="lv"><b>${i+1} ${LVN[i]}</b>${esc(x)}</div>`).join("")}</div></details>`;
   if(!dims.length) h+=`<p class="small">Keine Kriterien in diesem Element.</p>`;
   dims.forEach(d=>{
     const items=S.items.map((it,i)=>[it,i]).filter(([it])=>it.el===el&&it.dim===d);
-    const q=items[0][0].q, qsrc=DIMQ[d]&&q===DIMQ[d][0]?DIMQ[d][1]:"";
+    const q=items[0][0].q, [qs,qsrc]=dimQInfo(d,q);
     h+=`<div class="dimhead">${EDIT?`<input data-dim="${el}|${esc(d)}" value="${esc(d)}" style="max-width:320px;font-weight:600">`:`<h3>${esc(d)}</h3>`}<span class="small">${items.length} Kriterium${items.length===1?"":"en"}</span></div>`;
-    h+=EDIT?`<label>Leitfrage</label><input data-dimq="${el}|${esc(d)}" value="${esc(q)}" placeholder="Leitfrage der Dimension">`:(has(q)?`<div class="dimq">${esc(q)}${qsrc?` <span class="badge">${esc(qsrc)}</span>`:""}</div>`:"");
+    h+=EDIT?`<label>Leitfrage</label><input data-dimq="${el}|${esc(d)}" value="${esc(q)}" placeholder="Leitfrage der Dimension">`:(has(qs)?`<div class="dimq">${esc(qs)}${qsrc?` <span class="badge">${esc(qsrc)}</span>`:""}</div>`:"");
     items.forEach(([it,i])=>h+=critHtml(it,i));
     if(EDIT) h+=`<button class="btn ghost addrow" data-addi="${el}|${esc(d)}">+ Kriterium in „${esc(d)}“</button>`;
   });
-  if(EDIT) h+=`<div><button class="btn ghost addrow" data-addd="${el}" style="margin-top:16px">+ Dimension</button></div>`;
+  if(EDIT){ h+=`<div><button class="btn ghost addrow" data-addd="${el}" style="margin-top:16px">+ Dimension</button></div>`;
+    h+=`<details style="margin-top:16px"><summary><b style="font-weight:500">Ideen für unternehmensspezifische Kriterien</b> <span class="small">– Excel-Tool: Abschnitt „eigene Fragen“ und Merkmale eines reifen OI-Unternehmens</span></summary>
+    <p class="small">Ein Klick legt das Kriterium in diesem Element unter der Dimension „Unternehmensspezifisch“ an (mit allgemeiner Stufenskala, anpassbar).</p>
+    <div class="row-actions" style="flex-wrap:wrap;gap:6px">${IDEAS.map(([t,q],k)=>{ const done=S.items.some(it=>it.t===t); return `<button class="btn ghost sm" data-idea="${el}|${k}" title="${esc(q)}" ${done?"disabled":""}>${done?"✓ ":"+ "}${esc(t)}</button>`; }).join("")}</div></details>`; }
   h+=`<div id="hints">${hintsHtml(el+1)}</div></div>`;
   return h;
 }
@@ -555,6 +685,7 @@ function vProfil(){
   ${legendHtml()}<div class="chartbox" id="radar">${radarSvg()}</div>
   <div class="row-actions" style="margin-top:6px"><button class="btn ghost sm" id="sollhigh">Soll = Referenz „reif“ übernehmen</button><button class="btn ghost sm" id="dlsvg">Profil als .svg</button><button class="btn ghost sm" id="dlpng">Profil als .png</button><span class="toast" id="ptoast"></span></div>
   <p class="small">Referenzwerte von Folie 45 abgelesen (ganzzahlig, ca.): „wenig reif“ = Diary Com., „reif“ = Nokia. Für eigene Kriterien gibt es keine Referenz.</p></div>
+  ${cmpCard()}
   <div class="card"><h2>Lücken & Relevanz</h2><p class="hint"><b>Interpretation im Team (Folie 45):</b> Wo liegen Lücken – und welche sind für unsere Strategie tatsächlich relevant? Nur relevante Lücken bekommen eine Maßnahme.</p>
   <div class="scroll"><table><tr><th>Kriterium</th><th>Ist</th><th>Soll</th><th>Lücke</th><th>Relevant</th><th>Maßnahme</th></tr>
   ${rows.map(({it,i,g})=>`<tr><td style="min-width:170px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${elColor(it.el)};margin-right:6px"></span><b style="font-weight:500">${esc(it.t)}</b><div class="small">${esc(it.dim)}</div></td>
@@ -565,11 +696,32 @@ function vProfil(){
   <div id="hints">${hintsHtml(4)}</div></div>
   <div class="card"><h2>Ist und Soll je Dimension</h2><p class="hint">Balken = Ist-Durchschnitt, Strich = Soll-Durchschnitt.</p><div class="chartbox" id="bars">${barsSvg()}</div></div>`;
 }
+function cmpCard(){
+  const ai=avg(S.items,"ist");
+  return `<div class="card"><h2>Vergleich: andere Einheiten und frühere Einschätzungen</h2>
+  <p class="hint">Excel-Tool: Arbeiten Bereiche unterschiedlich, füllt jeder Bereich das Tool separat aus – die Reife des Unternehmens ist dann der <b>Mittelwert je Frage</b>. Verbesserung zeigt der Vergleich <b>vor und nach</b> einer Maßnahme. Lade dazu gespeicherte Einschätzungen (.json oder .md dieses Tools); sie erscheinen als Linien im Diagramm.</p>
+  <div class="row-actions"><label class="btn ghost sm" style="margin:0">+ Einschätzungen hinzufügen<input type="file" id="cmpfile" multiple accept=".md,.json,text/markdown,application/json" style="display:none"></label>
+  ${S.cmp.length?`<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-chk="cmpMean" ${S.cmpMean?"checked":""} style="width:auto"> Mittelwert (aktuell + geladene) im Diagramm</label>`:""}<span class="toast" id="ctoast"></span></div>
+  ${S.cmp.length?`<div class="scroll"><table><tr><th>Profil</th><th>Im Diagramm</th><th>Ist Ø</th><th>Soll Ø</th><th>Aktuell minus Profil</th><th></th></tr>
+  ${S.cmp.map((c,k)=>{ const ci=cmpAvg(c,"ist"), n=S.items.filter(it=>cmpVal(c,it,"ist")!==null).length; return `<tr><td style="min-width:200px"><span style="display:inline-block;width:14px;height:3px;background:${PALETTE[k%PALETTE.length]};vertical-align:4px;margin-right:6px"></span><input data-k="cmp.${k}.label" value="${esc(c.label)}" style="width:calc(100% - 24px)"><div class="small">${n} von ${S.items.length} Kriterien zugeordnet</div></td>
+    <td class="chk"><input type="checkbox" data-chk="cmp.${k}.show" ${c.show?"checked":""}></td><td class="gapcell">${fmt(ci)}</td><td class="gapcell">${fmt(cmpAvg(c,"soll"))}</td><td class="gapcell">${ai!==null&&ci!==null?(fmtD(ai-ci)||"0,0"):"–"}</td><td><button class="del btn ghost sm" data-delcmp="${k}">entfernen</button></td></tr>`; }).join("")}
+  </table></div>
+  <details><summary class="small">Werte je Kriterium und Mittelwert</summary><div class="scroll"><table><tr><th>Kriterium</th><th>Aktuell</th>${S.cmp.map(c=>`<th>${esc(c.label)}</th>`).join("")}<th>Ø Ist</th></tr>
+  ${S.items.map(it=>`<tr><td>${esc(it.t)}${isX(it)?" *":""}</td><td class="gapcell">${it.ist||"–"}</td>${S.cmp.map(c=>{const v=cmpVal(c,it,"ist"), a=num(it.ist); return `<td class="gapcell">${v===null?"–":v}${v!==null&&a!==null&&a!==v?` <span class="small">(${a>v?"+":""}${a-v})</span>`:""}</td>`;}).join("")}<td class="gapcell"><b>${fmt(meanVal(it,"ist"))}</b></td></tr>`).join("")}
+  </table></div><p class="small">In Klammern: aktuelle Einschätzung minus Vergleichsprofil.</p></details>`:""}
+  </div>`;
+}
 function vErgebnis(){
   const warns=[0,1,2,3,4].flatMap(i=>hints(i).filter(h=>h.l==="warn").map(h=>({i,t:h.t})));
   const kpis=[0,1,2].map(el=>{ const X=S.items.filter(it=>it.el===el), a=avg(X,"ist"), b=avg(X,"soll"); return `<div class="kpi" style="--c:${elColor(el)}"><div class="t">${esc(S.els[el])}</div><div class="v">Ist ${fmt(a)} · Soll ${fmt(b)} · Lücke ${a!==null&&b!==null?fmt(b-a):"–"}</div><div class="small">${X.filter(it=>it.rel).length} relevante Lücke(n)</div></div>`; }).join("");
+  const WO=["0","0.5","1","1.5","2","3"];
+  const ai=avg(S.items,"ist"), as=avg(S.items,"soll"), wi=wAvg("ist"), ws=wAvg("soll");
   return `<div class="card"><h2>Ergebnis</h2><p class="hint">${esc([S.p.firma,S.p.einheit,S.p.date].filter(has).join(" · ")||"Einheit noch nicht benannt")}</p>
-  <div class="kpis">${kpis}</div>${legendHtml()}<div class="chartbox">${radarSvg()}</div>
+  <div class="kpis">${kpis}</div>
+  <p class="small">Gesamt über alle Kriterien: Ist ${fmt(ai)} · Soll ${fmt(as)}${wChanged()?` · <b>gewichtet nach Elementen: Ist ${fmt(wi)} · Soll ${fmt(ws)}</b>`:""}</p>
+  <details ${wChanged()?"open":""}><summary class="small">Gewichtung der Elemente (optional)</summary>
+  <p class="small">Excel-Tool: Im Team diskutieren, ob die Elemente anders gewichtet werden sollen, damit das Ergebnis eure OI-Strategie besser abbildet. Wirkt nur auf den gewichteten Gesamtwert, nicht aufs Spinnendiagramm.</p>
+  <div class="row-actions" style="gap:14px">${S.els.map((e,i)=>`<span class="small" style="display:inline-flex;gap:6px;align-items:center"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${elColor(i)}"></span>${esc(e)} <select data-k="w.${i}" style="width:auto">${WO.map(o=>`<option value="${o}" ${S.w[i]===o?"selected":""}>× ${o.replace(".",",")}</option>`).join("")}</select></span>`).join("")}</div></details>${legendHtml()}<div class="chartbox">${radarSvg()}</div>
   <label>Fazit / nächster Schritt</label>${ta("p.fazit","Was nehmen wir mit? Welcher Roadmap-Schritt folgt (Orientieren → Pilotieren → Verankern → Skalieren → Dynamisieren)?")}</div>
   <div class="card"><h2>Plausibilitätscheck</h2><p class="hint">Offene Punkte – Klick führt zum Schritt.</p>
   ${warns.length?`<div class="hints">${warns.map(w=>`<div class="warn" data-go="${w.i}" style="cursor:pointer"><span class="mono small">${esc(stepName(w.i))}</span> · ${esc(w.t)}</div>`).join("")}</div>`:`<div class="hints"><div class="ok">Keine offenen Punkte.</div></div>`}</div>
@@ -612,8 +764,12 @@ document.addEventListener("click",e=>{
     const it=S.items[i]; S.items.splice(i,1); save(); rerender(); flash(`„${it.t}“ gelöscht${ORIG[it.id]?" – „Alle Texte auf Originalstand“ holt es zurück":""}.`); return; }
   if(d.resi!==undefined){ const it=S.items[+d.resi], o=ORIG[it.id]; Object.assign(it,{dim:o.dim,t:o.t,en:o.en,q:o.q,kq:o.kq,lv:o.lv.slice()}); sortItems(); save(); rerender(); return; }
   if(d.gen!==undefined){ S.items[+d.gen].lv=GENERIC.slice(); save(); rerender(); return; }
+  if(d.idea){ const [el,k]=d.idea.split("|").map(Number), [t,q]=IDEAS[k], dim="Unternehmensspezifisch", dq="Eigene Fragen passend zum Innovationsfokus (Excel-Tool)";
+    const it=newItem(el,dim,dq); it.t=t; it.kq=q; const last=S.items.map((x,i)=>x.el===el?i:-1).filter(i=>i>=0).at(-1);
+    S.items.splice(last===undefined?S.items.length:last+1,0,it); sortItems(); save(); rerender(); flash(`„${t}“ angelegt – Stufen bei Bedarf anpassen.`); return; }
+  if(d.delcmp!==undefined){ S.cmp.splice(+d.delcmp,1); save(); rerender(); return; }
   if(id==="resettexts"){ resetTexts(); save(); rerender(); flash("Texte auf Originalstand zurückgesetzt ✓"); return; }
-  if(id==="sollhigh"){ let n=0; S.items.forEach(it=>{ const o=ORIG[it.id]; if(o){ it.soll=String(o.hi); n++; } }); save(); rerender(); const p=document.getElementById("ptoast"); if(p) p.textContent=`Soll für ${n} Kriterien übernommen – bitte zur Strategie passend nachjustieren.`; return; }
+  if(id==="sollhigh"){ let n=0; S.items.forEach(it=>{ const o=ORIG[it.id]; if(o&&o.hi!=null){ it.soll=String(o.hi); n++; } }); save(); rerender(); const p=document.getElementById("ptoast"); if(p) p.textContent=`Soll für ${n} Kriterien übernommen – bitte zur Strategie passend nachjustieren.`; return; }
   if(id==="example"){ S=normalize(JSON.parse(JSON.stringify(EXAMPLE))); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Beispiel geladen ✓"); return; }
   if(id==="reset"){ const ra=t.closest(".row-actions"); ra.innerHTML=`<span>Alle Eingaben löschen? Geänderte Texte bleiben erhalten.</span><button class="btn" id="resetyes" style="background:var(--kill);border-color:var(--kill)">Ja, löschen</button><button class="btn ghost" id="resetno">Abbrechen</button>`; return; }
   if(id==="resetyes"){ const keep={items:S.items.map(it=>({...it,...blankScore()})),els:S.els}; S=normalize({...fresh(),...keep}); save(); render(); window.scrollTo(0,0); return; }
@@ -627,6 +783,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const el=e.target;
+  if(el.dataset.extra){ setExtra(el.checked); save(); rerender(); flash(el.checked?"Zusatzdimension „Umsetzungsfähigkeit“ ergänzt (nicht validiert).":"Zusatzdimension entfernt."); return; }
   if(el.dataset.chk){ setPath(el.dataset.chk,el.checked); save(); rerender(); return; }
   if(el.dataset.elname!==undefined){ S.els[+el.dataset.elname]=el.value; save(); renderSteps(); return; }
   if(el.dataset.dimq){ const [e2,dim]=el.dataset.dimq.split(/\|(.*)/s); S.items.forEach(it=>{ if(it.el===+e2&&it.dim===dim) it.q=el.value; }); save(); return; }
@@ -642,8 +799,10 @@ document.addEventListener("change",e=>{
   if(el.dataset.dim){ const [e2,old]=el.dataset.dim.split(/\|(.*)/s); let nv=el.value.trim()||old;
     if(nv!==old&&dimsOf(+e2).includes(nv)){ flash(`„${nv}“ gibt es schon – Kriterien werden zusammengelegt.`); }
     S.items.forEach(it=>{ if(it.el===+e2&&it.dim===old) it.dim=nv; }); sortItems(); save(); rerender(); return; }
-  if(el.dataset.k&&el.tagName==="SELECT"){ setPath(el.dataset.k,el.value); save(); live(); }
+  if(el.id==="cmpfile"){ addCmpFiles([...el.files]); el.value=""; return; }
+  if(el.dataset.k&&el.tagName==="SELECT"){ setPath(el.dataset.k,el.value); save(); live(); if(el.dataset.k.startsWith("w.")) rerender(); }
   if(el.dataset.k&&EDIT&&(el.tagName==="TEXTAREA"||el.tagName==="INPUT")&&el.type!=="radio") rerender();
+  if(el.dataset.k&&el.dataset.k.startsWith("cmp.")) rerender();
 });
 
 function toast(t){ const el=document.getElementById("toast"); if(el) el.textContent=t; }
@@ -664,14 +823,28 @@ async function saveFile(name,data,mime){
 }
 
 /* ===================== Laden / Speichern ===================== */
-function loadText(txt,name){
+function parseFile(txt,name){
   rejectForeignMd(txt);
   let obj; const m=txt.match(/maturity-data:([A-Za-z0-9+\/=]+)/);
   if(m) obj=JSON.parse(b64d(m[1]));
   else if(/\.json$/i.test(name)||/^\s*\{/.test(txt)) obj=JSON.parse(txt);
   else throw new Error("Keine Daten gefunden – nur .json oder mit diesem Tool erzeugte .md-Dateien.");
   checkTool(obj,o=>Array.isArray(o.items)&&!!o.p);
-  S=normalize(obj); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Geladen ✓");
+  return normalize(obj);
+}
+function loadText(txt,name){
+  S=parseFile(txt,name); S.step=4; EDIT=false; save(); render(); window.scrollTo(0,0); flash("Geladen ✓");
+}
+async function addCmpFiles(files){
+  const msg=[]; let n=0;
+  for(const f of files){
+    try{ if(S.cmp.length>=8){ msg.push("max. 8 Vergleichsprofile"); break; }
+      const o=parseFile(await f.text(),f.name);
+      S.cmp.push({id:Math.random().toString(36).slice(2,8),label:[o.p.einheit||o.p.firma||f.name.replace(/\.[^.]+$/,""),o.p.date].filter(has).join(" · "),show:true,
+        items:o.items.map(x=>({id:x.id,t:x.t,ist:x.ist,soll:x.soll}))}); n++;
+    }catch(e){ msg.push(`${f.name}: ${e.message||"nicht lesbar"}`); }
+  }
+  save(); rerender(); const t=document.getElementById("ctoast"); if(t) t.textContent=(n?`${n} Profil(e) hinzugefügt ✓ `:"")+(msg.length?"· "+msg.join(" · "):"");
 }
 document.getElementById("loadfile").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
@@ -777,12 +950,15 @@ async function makePdf(){ toast("PDF wird erstellt …");
     const leg=[["Ist","#1f5f8b",""],["Soll","#6b4fa0","dash"]];
     if(S.ref==="low"||S.ref==="both") leg.push([REFS.low.t,REFS.low.c,"dot"]);
     if(S.ref==="high"||S.ref==="both") leg.push([REFS.high.t,REFS.high.c,"dot"]);
+    S.cmp.forEach((c,k)=>{ if(c.show) leg.push([c.label+" (Ist)",PALETTE[k%PALETTE.length],""]); });
+    if(S.cmpMean&&S.cmp.length) leg.push(["Ø Einheiten (Ist)","#111111","dash"]);
     let x=M; doc.setFontSize(8.5);
-    leg.forEach(([t,c,st])=>{ const rgb=c.match(/\w\w/g).map(h=>parseInt(h,16)); doc.setDrawColor(...rgb); doc.setLineWidth(0.7);
+    leg.forEach(([t,c,st])=>{ if(x+16+doc.getTextWidth(pdfSafe(t))>210-M){ x=M; y+=5; } const rgb=c.match(/\w\w/g).map(h=>parseInt(h,16)); doc.setDrawColor(...rgb); doc.setLineWidth(0.7);
       if(st) doc.setLineDashPattern(st==="dash"?[1.6,1]:[0.4,0.9],0); doc.line(x,y+2,x+7,y+2); doc.setLineDashPattern([],0);
       doc.setTextColor(60); doc.text(pdfSafe(t),x+9,y+3); x+=12+doc.getTextWidth(pdfSafe(t))+4; });
     x=M; y+=5;
     S.els.forEach((e,i)=>{ const rgb=EL_COLORS[i].match(/\w\w/g).map(h=>parseInt(h,16)); doc.setFillColor(...rgb); doc.rect(x,y+0.6,2.6,2.6,"F"); doc.setTextColor(60); doc.text(pdfSafe(e),x+4,y+3); x+=8+doc.getTextWidth(pdfSafe(e)); });
+    if(hasExtra()){ doc.setFont("helvetica","italic"); doc.text(pdfSafe("* Zusatzdimension, nicht validiert"),x+2,y+3); doc.setFont("helvetica","normal"); }
     y+=8;
     const b=barsSvg(), vb=b.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), bw=+vb[1], bh=+vb[2], ih=CW*bh/bw;
     doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(31,95,139); doc.text(pdfSafe("Ist und Soll je Dimension"),M,y+4); y+=6;

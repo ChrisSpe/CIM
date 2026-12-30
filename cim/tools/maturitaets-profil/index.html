@@ -496,7 +496,8 @@ function radarSvg(){
       i0=i; } }
   const poly=(k,col,dash,fill,width,src)=>{ const P=L.map((it,i)=>{ const v=src?src(it):num(it[k]); return v===null||v===undefined?null:pt(i,v); });
     if(P.filter(Boolean).length<2) return "";
-    const pts=P.map((p,i)=>p||pt(i,0));
+    // Ist/Soll: nicht bewertete Kriterien auf 0 (sichtbar); Vergleichslinien: Kriterien ohne Wert (z. B. eigene Kriterien ohne Referenz) überspringen
+    const pts=src?P.filter(Boolean):P.map((p,i)=>p||pt(i,0));
     let o=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${fill}" stroke="${col}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:""} stroke-linejoin="round"/>`;
     P.forEach(p=>{ if(p) o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${width>2?3.2:2.4}" fill="${col}"/>`; });
     return o; };
